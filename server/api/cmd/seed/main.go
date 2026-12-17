@@ -11,16 +11,22 @@ import (
 )
 
 const (
-	developmentAccountID = "dev-account-001"
-	developmentCurrency  = "INR"
-	developmentExchange  = "NSE"
-	developmentSymbol    = "RELIANCE"
-	openingBalance       = "1000000.00000000"
-	openingReference     = "DEV_OPENING_BALANCE_001"
+	developmentCurrency = "INR"
+	openingBalance      = "1000000.00000000"
 )
 
+type seedAccount struct {
+	externalID string
+}
+
+type seedInstrument struct {
+	exchange string
+	symbol   string
+	name     string
+}
+
 func main() {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
 	if err := seed(ctx); err != nil {
@@ -40,76 +46,94 @@ func seed(ctx context.Context) error {
 		return fmt.Errorf("ping database: %w", err)
 	}
 
+	if _, err := database.ExecContext(ctx, "SET FOREIGN_KEY_CHECKS = 0"); err != nil {
+		return fmt.Errorf("disable foreign key checks: %w", err)
+	}
+	defer database.ExecContext(context.Background(), "SET FOREIGN_KEY_CHECKS = 1")
+
+	wipeTables := []string{
+		"watchlist",
+		"positions",
+		"cash_ledger_entries",
+		"executions",
+		"orders",
+		"instruments",
+		"accounts",
+	}
+	for _, table := range wipeTables {
+		if _, err := database.ExecContext(ctx, "TRUNCATE TABLE "+table); err != nil {
+			return fmt.Errorf("wipe table %s: %w", table, err)
+		}
+	}
+
+	accounts := []seedAccount{
+		{externalID: "dev-account-001"},
+		{externalID: "dev-account-002"},
+		{externalID: "dev-account-003"},
+		{externalID: "dev-account-004"},
+		{externalID: "dev-account-005"},
+	}
+
+	instruments := []seedInstrument{
+		{exchange: "NSE", symbol: "RELIANCE", name: "Reliance Industries Limited"},
+		{exchange: "NSE", symbol: "TCS", name: "Tata Consultancy Services"},
+		{exchange: "NSE", symbol: "INFY", name: "Infosys Limited"},
+		{exchange: "NSE", symbol: "HDFCBANK", name: "HDFC Bank Limited"},
+		{exchange: "NSE", symbol: "ICICIBANK", name: "ICICI Bank Limited"},
+	}
+
 	transaction, err := database.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin seed transaction: %w", err)
 	}
 	defer transaction.Rollback()
 
-	if _, err := transaction.ExecContext(ctx, `
-		INSERT INTO accounts (external_id, currency, available_balance, status)
-		VALUES (?, ?, ?, 'ACTIVE')
-		ON DUPLICATE KEY UPDATE
-			currency = VALUES(currency),
-			status = 'ACTIVE'
-	`, developmentAccountID, developmentCurrency, openingBalance); err != nil {
-		return fmt.Errorf("seed account: %w", err)
+	accountIDs := make([]uint64, 0, len(accounts))
+	for _, account := range accounts {
+		result, err := transaction.ExecContext(ctx, `
+			INSERT INTO accounts (external_id, currency, available_balance, status)
+			VALUES (?, ?, ?, 'ACTIVE')
+		`, account.externalID, developmentCurrency, openingBalance)
+		if err != nil {
+			return fmt.Errorf("seed account %s: %w", account.externalID, err)
+		}
+
+		accountID, err := result.LastInsertId()
+		if err != nil {
+			return fmt.Errorf("get account ID for %s: %w", account.externalID, err)
+		}
+		accountIDs = append(accountIDs, uint64(accountID))
 	}
 
-	var accountID uint64
-	if err := transaction.QueryRowContext(ctx, `
-		SELECT id
-		FROM accounts
-		WHERE external_id = ?
-	`, developmentAccountID).Scan(&accountID); err != nil {
-		return fmt.Errorf("find seeded account: %w", err)
+	for _, instrument := range instruments {
+		if _, err := transaction.ExecContext(ctx, `
+			INSERT INTO instruments (exchange, symbol, name, currency, status)
+			VALUES (?, ?, ?, ?, 'ACTIVE')
+		`, instrument.exchange, instrument.symbol, instrument.name, developmentCurrency); err != nil {
+			return fmt.Errorf("seed instrument %s/%s: %w", instrument.exchange, instrument.symbol, err)
+		}
 	}
 
-	instrumentName := "Reliance Industries Limited"
-	if _, err := transaction.ExecContext(ctx, `
-		INSERT INTO instruments (exchange, symbol, name, currency, status)
-		VALUES (?, ?, ?, ?, 'ACTIVE')
-		ON DUPLICATE KEY UPDATE
-			name = VALUES(name),
-			currency = VALUES(currency),
-			status = 'ACTIVE'
-	`, developmentExchange, developmentSymbol, instrumentName, developmentCurrency); err != nil {
-		return fmt.Errorf("seed instrument: %w", err)
-	}
-
-	var instrumentID uint64
-	if err := transaction.QueryRowContext(ctx, `
-		SELECT id
-		FROM instruments
-		WHERE exchange = ? AND symbol = ?
-	`, developmentExchange, developmentSymbol).Scan(&instrumentID); err != nil {
-		return fmt.Errorf("find seeded instrument: %w", err)
-	}
-
-	if _, err := transaction.ExecContext(ctx, `
-		INSERT IGNORE INTO cash_ledger_entries (
-			account_id,
-			order_id,
-			execution_id,
-			entry_type,
-			amount,
-			currency,
-			reference_id
-		)
-		VALUES (?, NULL, NULL, 'OPENING_BALANCE', ?, ?, ?)
-	`, accountID, openingBalance, developmentCurrency, openingReference); err != nil {
-		return fmt.Errorf("seed opening balance: %w", err)
+	for index, accountID := range accountIDs {
+		reference := fmt.Sprintf("DEV_OPENING_BALANCE_%03d", index+1)
+		if _, err := transaction.ExecContext(ctx, `
+			INSERT INTO cash_ledger_entries (
+				account_id, order_id, execution_id, entry_type,
+				amount, currency, reference_id
+			)
+			VALUES (?, NULL, NULL, 'OPENING_BALANCE', ?, ?, ?)
+		`, accountID, openingBalance, developmentCurrency, reference); err != nil {
+			return fmt.Errorf("seed opening balance for account %d: %w", accountID, err)
+		}
 	}
 
 	if err := transaction.Commit(); err != nil {
 		return fmt.Errorf("commit seed transaction: %w", err)
 	}
 
-	slog.Info(
-		"development seed applied",
-		"account_id", accountID,
-		"instrument_id", instrumentID,
-		"instrument", developmentExchange+"/"+developmentSymbol,
+	slog.Info("development reset and seed applied",
+		"accounts", len(accounts),
+		"instruments", len(instruments),
 	)
 	return nil
 }

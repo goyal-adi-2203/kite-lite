@@ -1,0 +1,7 @@
+{
+  "instrument_id": 4,
+  "side": "BUY",
+  "order_type": "MARKET",
+  "quantity": "12",
+  "client_order_id": "buy-account-4-hdfcbank-001"
+}

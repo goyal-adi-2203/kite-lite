@@ -21,17 +21,13 @@ func main() {
 		query string
 		args  []any
 	}{
-		{"matching_orders", `SELECT COUNT(*) FROM orders WHERE client_order_id = 'verify-buy-001'`, nil},
-		{"matching_executions", `SELECT COUNT(*) FROM executions WHERE order_id = (SELECT id FROM orders WHERE client_order_id = 'verify-buy-001')`, nil},
-		{"matching_buy_ledgers", `
-			SELECT COUNT(*)
-			FROM cash_ledger_entries cle
-			JOIN orders o ON o.id = cle.order_id
-			WHERE o.client_order_id = 'verify-buy-001' AND cle.entry_type = 'BUY'
-		`, nil},
-		{"cash_balance", `SELECT COALESCE(SUM(amount), 0) FROM cash_ledger_entries WHERE account_id = 1 AND currency = 'INR'`, nil},
-		{"available_balance", `SELECT available_balance FROM accounts WHERE id = 1`, nil},
-		{"position", `SELECT CONCAT(quantity, '|', COALESCE(average_cost, '')) FROM positions WHERE account_id = 1 AND instrument_id = 1`, nil},
+		{"accounts", `SELECT COUNT(*) FROM accounts`, nil},
+		{"instruments", `SELECT COUNT(*) FROM instruments`, nil},
+		{"opening_ledgers", `SELECT COUNT(*) FROM cash_ledger_entries WHERE entry_type = 'OPENING_BALANCE'`, nil},
+		{"orders", `SELECT COUNT(*) FROM orders`, nil},
+		{"executions", `SELECT COUNT(*) FROM executions`, nil},
+		{"positions", `SELECT COUNT(*) FROM positions`, nil},
+		{"account_1_available_balance", `SELECT available_balance FROM accounts WHERE id = 1`, nil},
 	}
 
 	for _, row := range rows {
