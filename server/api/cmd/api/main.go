@@ -12,6 +12,7 @@ import (
 	db "github.com/goyal-adi-2203/kite-lite/server/api/internal/db"
 	apihttp "github.com/goyal-adi-2203/kite-lite/server/api/internal/http"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/portfolio"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/storage/mysql"
 )
@@ -50,10 +51,12 @@ func run() error {
 	accountRepo := mysql.NewAccountRepository(database)
 	instrumentRepo := mysql.NewInstrumentRepository(database)
 	orderRepo := mysql.NewOrderRepository(database)
+	portfolioRepo := mysql.NewPortfolioRepository(database)
 	slog.Info("repositories initialized")
 
 	// Init the services
 	tradingService := trade.NewTradingService(database, orderRepo, accountRepo, instrumentRepo)
+	portfolioService := portfolio.NewPortfolioService(portfolioRepo)
 	slog.Info("services initialized")
 
 	// Set up the HTTP server
@@ -63,7 +66,8 @@ func run() error {
 	}
 
 	services := service.Services{
-		TradingService: tradingService,
+		TradingService:   tradingService,
+		PortfolioService: portfolioService,
 	}
 
 	handler, err := apihttp.NewHandler(&services)

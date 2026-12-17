@@ -6,6 +6,8 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+
+
 type Account struct {
 	Id               uint64          `db:"id"`
 	ExternalId       string          `db:"external_id"`

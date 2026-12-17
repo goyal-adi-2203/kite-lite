@@ -21,6 +21,9 @@ func NewHandler(services *service.Services) (nethttp.Handler, error) {
 	if services.TradingService == nil {
 		return nil, errors.New("trading service is required")
 	}
+	if services.PortfolioService == nil {
+		return nil, errors.New("portfolio service is required")
+	}
 
 	mux := nethttp.NewServeMux()
 
