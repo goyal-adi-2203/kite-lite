@@ -3,5 +3,5 @@
   "side": "BUY",
   "order_type": "MARKET",
   "quantity": "8",
-  "client_order_id": "buy-account-3-infy-001"
+  "client_order_id": "dummy-account-3-buy-infy-001"
 }

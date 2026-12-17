@@ -3,5 +3,5 @@
   "side": "BUY",
   "order_type": "MARKET",
   "quantity": "5",
-  "client_order_id": "buy-account-2-tcs-001"
+  "client_order_id": "dummy-account-2-buy-tcs-001"
 }

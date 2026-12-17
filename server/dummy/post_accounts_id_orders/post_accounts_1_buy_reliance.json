@@ -3,5 +3,5 @@
   "side": "BUY",
   "order_type": "MARKET",
   "quantity": "10",
-  "client_order_id": "buy-account-1-reliance-001"
+  "client_order_id": "dummy-account-1-buy-reliance-001"
 }
