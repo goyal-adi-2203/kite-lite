@@ -21,3 +21,7 @@ Run the API tests with:
 ```powershell
 go test ./services/api/...
 ```
+
+
+Migrations : 
+go run ./services/api/cmd/migrate
