@@ -8,7 +8,17 @@ import (
 )
 
 type OrderRepository interface {
-	Create(ctx context.Context, tx *sql.Tx, order *domain.Order) (*domain.Order, error)
+	CreateWithExecution(
+		ctx context.Context, 
+		tx *sql.Tx, 
+		order *domain.Order,
+		execution *domain.Execution,
+	) (*domain.Order, error)
 	FindByID(ctx context.Context, id uint64) (*domain.Order, error)
 	FindByAccountID(ctx context.Context, accountId uint64) ([]*domain.Order, error)
+	FindByClientOrderID(
+		ctx context.Context,
+		accountId uint64,
+		clientOrderID string,
+	) (*domain.Order, error)
 }
