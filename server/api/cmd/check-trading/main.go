@@ -28,6 +28,9 @@ func main() {
 		{"executions", `SELECT COUNT(*) FROM executions`, nil},
 		{"positions", `SELECT COUNT(*) FROM positions`, nil},
 		{"account_1_available_balance", `SELECT available_balance FROM accounts WHERE id = 1`, nil},
+		{"account_1_position", `SELECT CONCAT(quantity, '|', COALESCE(average_cost, '')) FROM positions WHERE account_id = 1 AND instrument_id = 1`, nil},
+		{"buy_orders", `SELECT COUNT(*) FROM orders WHERE account_id = 1 AND side = 'BUY'`, nil},
+		{"sell_orders", `SELECT COUNT(*) FROM orders WHERE account_id = 1 AND side = 'SELL'`, nil},
 	}
 
 	for _, row := range rows {

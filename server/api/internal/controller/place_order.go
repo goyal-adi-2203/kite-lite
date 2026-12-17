@@ -17,21 +17,22 @@ import (
 
 var simulatedExecutionPrice = decimal.RequireFromString("100.00000000")
 
-// DecodeMarketBuyRequest decodes and validates a market buy order request from an HTTP request.
-func DecodeMarketBuyRequest(r *nethttp.Request) (httpmodels.OrderRequest, decimal.Decimal, error) {
+func DecodeMarketOrderRequest(r *nethttp.Request) (httpmodels.OrderRequest, decimal.Decimal, error) {
 	var request httpmodels.OrderRequest
-	requestDecoder := json.NewDecoder(r.Body)
-	requestDecoder.DisallowUnknownFields()
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
 
-	if err := requestDecoder.Decode(&request); err != nil {
+	if err := decoder.Decode(&request); err != nil {
 		return request, decimal.Zero, fmt.Errorf("decode JSON: %w", err)
 	}
 
 	if request.InstrumentID == 0 {
 		return request, decimal.Zero, fmt.Errorf("instrument_id is required")
 	}
-	if !strings.EqualFold(strings.TrimSpace(request.Side), "BUY") {
-		return request, decimal.Zero, fmt.Errorf("side must be BUY")
+
+	side := strings.ToUpper(strings.TrimSpace(request.Side))
+	if side != "BUY" && side != "SELL" {
+		return request, decimal.Zero, fmt.Errorf("side must be BUY or SELL")
 	}
 	if !strings.EqualFold(strings.TrimSpace(request.OrderType), "MARKET") {
 		return request, decimal.Zero, fmt.Errorf("order_type must be MARKET")
@@ -51,7 +52,7 @@ func DecodeMarketBuyRequest(r *nethttp.Request) (httpmodels.OrderRequest, decima
 	return request, quantity, nil
 }
 
-func PlaceMarketBuy(services *service.Services) nethttp.HandlerFunc {
+func PlaceMarketOrder(services *service.Services) nethttp.HandlerFunc {
 	return func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		accountIDText := r.PathValue("accountId")
 		accountID, err := strconv.ParseUint(accountIDText, 10, 64)
@@ -60,44 +61,57 @@ func PlaceMarketBuy(services *service.Services) nethttp.HandlerFunc {
 			return
 		}
 
-		request, quantity, err := DecodeMarketBuyRequest(r)
+		request, quantity, err := DecodeMarketOrderRequest(r)
 		if err != nil {
 			writeJSONError(w, nethttp.StatusBadRequest, err.Error())
 			return
 		}
 
-		order, execution, err := services.TradingService.PlaceMarketBuy(r.Context(), trade.PlaceMarketBuyInput{
-			AccountID:      accountID,
-			InstrumentID:   request.InstrumentID,
-			ClientOrderID:  request.ClientOrderID,
-			Quantity:       quantity,
-			ExecutionPrice: simulatedExecutionPrice,
+		var order *domain.Order
+		var execution *domain.Execution
+		order, execution, err = services.TradingService.PlaceMarketOrder(r.Context(), trade.PlaceMarketOrderInput{
+			AccountID: accountID, InstrumentID: request.InstrumentID,
+			ClientOrderID: request.ClientOrderID, Side: strings.ToUpper(strings.TrimSpace(request.Side)),
+			Quantity: quantity, ExecutionPrice: simulatedExecutionPrice,
 		})
-		if err != nil {
-			switch {
-			case errors.Is(err, domain.ErrAccountNotFound):
-				writeJSONError(w, nethttp.StatusNotFound, "account not found")
-			case errors.Is(err, domain.ErrInstrumentNotFound):
-				writeJSONError(w, nethttp.StatusNotFound, "instrument not found")
-			default:
-				if strings.Contains(strings.ToLower(err.Error()), "insufficient cash") {
-					writeJSONError(w, nethttp.StatusConflict, "insufficient virtual cash")
-					return
-				}
-				writeJSONError(w, nethttp.StatusInternalServerError, "could not place order")
-			}
-			return
-		}
 
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(nethttp.StatusCreated)
-		if err := json.NewEncoder(w).Encode(httpmodels.OrderResponse{
-			Order:     order,
-			Execution: execution,
-		}); err != nil {
-			return
-		}
+		writeMarketOrderResponse(w, order, execution, err)
 	}
+}
+
+func writeMarketOrderResponse(
+	w nethttp.ResponseWriter,
+	order *domain.Order,
+	execution *domain.Execution,
+	err error,
+) {
+	if err != nil {
+		switch {
+		case errors.Is(err, domain.ErrAccountNotFound):
+			writeJSONError(w, nethttp.StatusNotFound, "account not found")
+		case errors.Is(err, domain.ErrInstrumentNotFound):
+			writeJSONError(w, nethttp.StatusNotFound, "instrument not found")
+		default:
+			message := strings.ToLower(err.Error())
+			if strings.Contains(message, "insufficient cash") {
+				writeJSONError(w, nethttp.StatusConflict, "insufficient virtual cash")
+				return
+			}
+			if strings.Contains(message, "insufficient position") {
+				writeJSONError(w, nethttp.StatusConflict, "insufficient position")
+				return
+			}
+			writeJSONError(w, nethttp.StatusInternalServerError, "could not place order")
+		}
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(nethttp.StatusCreated)
+	_ = json.NewEncoder(w).Encode(httpmodels.OrderResponse{
+		Order:     order,
+		Execution: execution,
+	})
 }
 
 func writeJSONError(w nethttp.ResponseWriter, status int, message string) {

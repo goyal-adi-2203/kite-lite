@@ -13,6 +13,6 @@ func RegisterHealthz(mux *nethttp.ServeMux, services *service.Services) {
 }
 
 // Register Order Routes
-func RegisterOrders(mux *nethttp.ServeMux, services *service.Services){
-	mux.HandleFunc("POST /accounts/{accountId}/orders", controller.PlaceMarketBuy(services))
+func RegisterOrders(mux *nethttp.ServeMux, services *service.Services) {
+	mux.HandleFunc("POST /accounts/{accountId}/orders", controller.PlaceMarketOrder(services))
 }
