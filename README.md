@@ -1,4 +1,4 @@
-----
+---
 
 # Kite Lite
 
@@ -22,11 +22,34 @@ Run the API tests with:
 go test ./services/api/...
 ```
 
-
-Migrations : 
+Migrations :
 go run ./services/api/cmd/migrate
 
-
-
 Endpoints :
+
 - health : GET /healthz
+- Trade : POST /accounts/{accountId}/orders
+    - BUY : /accounts/1/orders
+
+```
+{
+    "instrument_id": 1,
+    "side": "BUY",
+    "order_type": "MARKET",
+    "quantity": "10",
+    "client_order_id": "dummy-account-1-buy-reliance-001"
+}
+```
+
+- SELL : /accounts/1/orders
+
+```
+{
+    "instrument_id": 1,
+    "side": "SELL",
+    "order_type": "MARKET",
+    "quantity": "4",
+    "client_order_id": "dummy-account-1-sell-reliance-001"
+}
+
+```
