@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	domain "github.com/goyal-adi-2203/kite-lite/services/api/internal/domain"
+	domain "github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
 )
 
 type OrderRepository interface {

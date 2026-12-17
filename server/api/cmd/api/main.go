@@ -9,8 +9,8 @@ import (
 	"os"
 	"time"
 
-	db "github.com/goyal-adi-2203/kite-lite/services/api/internal/db"
-	apihttp "github.com/goyal-adi-2203/kite-lite/services/api/internal/http"
+	db "github.com/goyal-adi-2203/kite-lite/server/api/internal/db"
+	apihttp "github.com/goyal-adi-2203/kite-lite/server/api/internal/http"
 )
 
 func main() {

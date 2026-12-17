@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/goyal-adi-2203/kite-lite/services/api/internal/db"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/db"
 )
 
 func main() {
@@ -19,7 +19,7 @@ func main() {
 }
 
 func run() error {
-	migrationPath := "services/api/migrations/"
+	migrationPath := "server/api/migrations/"
 	database, err := db.Connect()
 	if err != nil {
 		return fmt.Errorf("connect to database: %w", err)

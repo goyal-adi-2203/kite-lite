@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/goyal-adi-2203/kite-lite/services/api/internal/db"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/db"
 )
 
 func main() {

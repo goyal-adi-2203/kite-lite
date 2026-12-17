@@ -12,8 +12,8 @@ import (
 )
 
 func Connect() (*sql.DB, error) {
-	if err := godotenv.Load("services/api/.env"); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return nil, fmt.Errorf("load services/api/.env: %w", err)
+	if err := godotenv.Load("server/api/.env"); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, fmt.Errorf("load server/api/.env: %w", err)
 	}
 
 	required := []string{"DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"}

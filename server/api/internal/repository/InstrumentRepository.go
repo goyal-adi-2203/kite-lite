@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 
-	"github.com/goyal-adi-2203/kite-lite/services/api/internal/domain"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
 )
 
 type InstrumentRepository interface {

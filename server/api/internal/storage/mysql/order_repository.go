@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/goyal-adi-2203/kite-lite/services/api/internal/domain"
-	"github.com/goyal-adi-2203/kite-lite/services/api/internal/repository"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/repository"
 )
 
 type OrderRepository struct {
