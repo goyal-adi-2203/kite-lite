@@ -30,6 +30,7 @@ Endpoints :
 - health : GET /healthz
 - Trade : POST /accounts/{accountId}/orders
     - BUY : /accounts/1/orders
+    - SELL : /accounts/1/orders
 
 ```
 {
@@ -40,9 +41,7 @@ Endpoints :
     "client_order_id": "dummy-account-1-buy-reliance-001"
 }
 ```
-
-- SELL : /accounts/1/orders
-
+   
 ```
 {
     "instrument_id": 1,
@@ -53,3 +52,5 @@ Endpoints :
 }
 
 ```
+
+- Portfolio : GET /accounts/{accountId}/portfolio
