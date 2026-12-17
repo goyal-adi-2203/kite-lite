@@ -90,31 +90,21 @@ func (s *TradingService) PlaceMarketBuy(
 	now := time.Now().UTC()
 	notional := input.Quantity.Mul(input.ExecutionPrice)
 
-	// Check if the account has sufficient cash balance
+	// Lock and read the account's available balance
 	var accountID uint64
+	var availableBalanceValue string
 	if err := tx.QueryRowContext(
 		ctx,
-		`SELECT id FROM accounts WHERE id = ? FOR UPDATE`,
+		`SELECT id, available_balance FROM accounts WHERE id = ? FOR UPDATE`,
 		input.AccountID,
-	).Scan(&accountID); err != nil {
+	).Scan(&accountID, &availableBalanceValue); err != nil {
 		return nil, nil, fmt.Errorf("lock account: %w", err)
 	}
-
-	var balanceString sql.NullString
-	err = tx.QueryRowContext(ctx, `
-		SELECT COALESCE(SUM(amount), 0)
-		FROM cash_ledger_entries
-		WHERE account_id = ? AND currency = ?
-	`, input.AccountID, account.Currency).Scan(&balanceString)
+	availableBalance, err := decimal.NewFromString(strings.TrimSpace(availableBalanceValue))
 	if err != nil {
-		return nil, nil, fmt.Errorf("calculate cash balance: %w", err)
+		return nil, nil, fmt.Errorf("parse available balance: %w", err)
 	}
-
-	balance, err := decimal.NewFromString(balanceString.String)
-	if err != nil {
-		return nil, nil, fmt.Errorf("parse cash balance: %w", err)
-	}
-	if balance.LessThan(notional) {
+	if availableBalance.LessThan(notional) {
 		return nil, nil, fmt.Errorf("insufficient cash")
 	}
 
@@ -167,6 +157,16 @@ func (s *TradingService) PlaceMarketBuy(
 		notional.Neg(), account.Currency, reference)
 	if err != nil {
 		return nil, nil, fmt.Errorf("debit virtual cash: %w", err)
+	}
+
+	remainingBalance := availableBalance.Sub(notional)
+	_, err = tx.ExecContext(ctx, `
+		UPDATE accounts
+		SET available_balance = ?, updated_at = UTC_TIMESTAMP(6)
+		WHERE id = ?
+	`, remainingBalance, input.AccountID)
+	if err != nil {
+		return nil, nil, fmt.Errorf("update available balance: %w", err)
 	}
 
 	var (

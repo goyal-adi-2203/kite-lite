@@ -7,12 +7,13 @@ import (
 )
 
 type Account struct {
-	Id         uint64    `db:"id"`
-	ExternalId string    `db:"external_id"`
-	Currency   string    `db:"currency"`
-	Status     string    `db:"status"`
-	CreatedAt  time.Time `db:"created_at"`
-	UpdatedAt  time.Time `db:"updated_at"`
+	Id               uint64          `db:"id"`
+	ExternalId       string          `db:"external_id"`
+	Currency         string          `db:"currency"`
+	AvailableBalance decimal.Decimal `db:"available_balance"`
+	Status           string          `db:"status"`
+	CreatedAt        time.Time       `db:"created_at"`
+	UpdatedAt        time.Time       `db:"updated_at"`
 }
 
 type Instrument struct {

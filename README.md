@@ -25,3 +25,8 @@ go test ./services/api/...
 
 Migrations : 
 go run ./services/api/cmd/migrate
+
+
+
+Endpoints :
+- health : GET /healthz

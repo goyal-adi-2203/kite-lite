@@ -47,12 +47,12 @@ func seed(ctx context.Context) error {
 	defer transaction.Rollback()
 
 	if _, err := transaction.ExecContext(ctx, `
-		INSERT INTO accounts (external_id, currency, status)
-		VALUES (?, ?, 'ACTIVE')
+		INSERT INTO accounts (external_id, currency, available_balance, status)
+		VALUES (?, ?, ?, 'ACTIVE')
 		ON DUPLICATE KEY UPDATE
 			currency = VALUES(currency),
 			status = 'ACTIVE'
-	`, developmentAccountID, developmentCurrency); err != nil {
+	`, developmentAccountID, developmentCurrency, openingBalance); err != nil {
 		return fmt.Errorf("seed account: %w", err)
 	}
 
