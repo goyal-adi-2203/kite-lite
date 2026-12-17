@@ -1,22 +1,39 @@
 package http
 
 import (
-	"encoding/json"
-	"log/slog"
+	"errors"
 	nethttp "net/http"
+
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/routes"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 )
 
-func NewHandler() nethttp.Handler {
-	mux := nethttp.NewServeMux()
-	mux.HandleFunc("GET /healthz", healthz)
-	return mux
+type Handler struct {
+	services *service.Services
+	mux      *nethttp.ServeMux
 }
 
-func healthz(w nethttp.ResponseWriter, _ *nethttp.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(nethttp.StatusOK)
-
-	if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
-		slog.Error("write health response", "error", err)
+func NewHandler(services *service.Services) (nethttp.Handler, error) {
+	// Validate that the services and trading service are not nil
+	if services == nil {
+		return nil, errors.New("services are required")
 	}
+	if services.TradingService == nil {
+		return nil, errors.New("trading service is required")
+	}
+
+	mux := nethttp.NewServeMux()
+
+	routes.RegisterHealthz(mux, services)
+	routes.RegisterOrders(mux, services)
+
+	return &Handler{
+		services: services,
+		mux:      mux,
+	}, nil
+}
+
+// ServeHTTP implements the http.Handler interface for the Handler struct.
+func (h *Handler) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
+	h.mux.ServeHTTP(w, r)
 }

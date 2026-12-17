@@ -5,13 +5,20 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
 )
 
 func TestHealthz(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 	rec := httptest.NewRecorder()
 
-	NewHandler().ServeHTTP(rec, req)
+	handler, err := NewHandler(&service.Services{TradingService: &trade.TradingService{}})
+	if err != nil {
+		t.Fatalf("NewHandler() error: %v", err)
+	}
+	handler.ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)

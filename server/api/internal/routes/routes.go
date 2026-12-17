@@ -1,0 +1,18 @@
+package routes
+
+import (
+	nethttp "net/http"
+
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
+)
+
+// register Health routes
+func RegisterHealthz(mux *nethttp.ServeMux, services *service.Services) {
+	mux.HandleFunc("GET /healthz", controller.Healthz)
+}
+
+// Register Order Routes
+func RegisterOrders(mux *nethttp.ServeMux, services *service.Services){
+	mux.HandleFunc("POST /accounts/{accountId}/orders", controller.PlaceMarketBuy(services))
+}

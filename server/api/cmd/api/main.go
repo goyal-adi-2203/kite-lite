@@ -11,6 +11,9 @@ import (
 
 	db "github.com/goyal-adi-2203/kite-lite/server/api/internal/db"
 	apihttp "github.com/goyal-adi-2203/kite-lite/server/api/internal/http"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/storage/mysql"
 )
 
 func main() {
@@ -21,6 +24,7 @@ func main() {
 }
 
 func run() error {
+	// Connect to the database
 	database, err := db.Connect()
 	if err != nil {
 		return fmt.Errorf("connect to database: %w", err)
@@ -42,15 +46,34 @@ func run() error {
 	}
 	slog.Info("successfully connected to the database")
 
+	// Init the repositories
+	accountRepo := mysql.NewAccountRepository(database)
+	instrumentRepo := mysql.NewInstrumentRepository(database)
+	orderRepo := mysql.NewOrderRepository(database)
+	slog.Info("repositories initialized")
+
+	// Init the services
+	tradingService := trade.NewTradingService(database, orderRepo, accountRepo, instrumentRepo)
+	slog.Info("services initialized")
+
 	// Set up the HTTP server
 	addr := os.Getenv("HTTP_ADDR")
 	if addr == "" {
 		addr = ":8080"
 	}
 
+	services := service.Services{
+		TradingService: tradingService,
+	}
+
+	handler, err := apihttp.NewHandler(&services)
+	if err != nil {
+		return fmt.Errorf("create API handler: %w", err)
+	}
+
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           apihttp.NewHandler(),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
