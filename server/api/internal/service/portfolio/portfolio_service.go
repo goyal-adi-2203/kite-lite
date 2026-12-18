@@ -1,20 +1,23 @@
 package portfolio
 
 import (
-	"context"
+	"database/sql"
 
-	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/repository"
 )
 
 type PortfolioService struct {
+	db             *sql.DB
 	portfolioRepo repository.PortfolioRepository
 }
 
-func NewPortfolioService(portfolioRepo repository.PortfolioRepository) *PortfolioService {
-	return &PortfolioService{portfolioRepo: portfolioRepo}
+func NewPortfolioService(
+	database	*sql.DB,
+	portfolioRepo repository.PortfolioRepository,
+) *PortfolioService {
+	return &PortfolioService{
+		db: database,
+		portfolioRepo: portfolioRepo,
+	}
 }
 
-func (s *PortfolioService) GetPortfolio(ctx context.Context, accountID uint64) (*domain.Portfolio, error) {
-	return s.portfolioRepo.FindByAccountID(ctx, accountID)
-}
