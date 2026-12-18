@@ -9,8 +9,9 @@ import (
 
 
 type Account struct {
-	Id               uint64          `db:"id"`
-	ExternalId       string          `db:"external_id"`
+	ID               uint64          `db:"id"`
+	UserID 			 uint64			 `db:"user_id"`
+	ExternalID       string          `db:"external_id"`
 	Currency         string          `db:"currency"`
 	AvailableBalance decimal.Decimal `db:"available_balance"`
 	Status           string          `db:"status"`

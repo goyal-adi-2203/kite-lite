@@ -33,8 +33,8 @@ func (a *AccountRepository) FindByID(ctx context.Context, id uint64) (*domain.Ac
 	account := &domain.Account{}
 	var balanceValue string
 	err := a.db.QueryRowContext(ctx, query, id).Scan(
-		&account.Id,
-		&account.ExternalId,
+		&account.ID,
+		&account.ExternalID,
 		&account.Currency,
 		&balanceValue,
 		&account.Status,

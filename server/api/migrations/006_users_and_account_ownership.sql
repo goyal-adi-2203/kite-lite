@@ -1,0 +1,20 @@
+CREATE TABLE users (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    email VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'ACTIVE',
+    email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)
+        ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB;
+
+ALTER TABLE accounts
+    ADD COLUMN user_id BIGINT UNSIGNED NULL AFTER id,
+    ADD CONSTRAINT fk_accounts_user
+        FOREIGN KEY (user_id) REFERENCES users(id);
+
+CREATE UNIQUE INDEX uq_accounts_user_id
+    ON accounts(user_id);
