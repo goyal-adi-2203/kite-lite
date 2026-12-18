@@ -31,7 +31,8 @@ func NewHandler(services *service.Services) (nethttp.Handler, error) {
 	mux := nethttp.NewServeMux()
 
 	routes.RegisterHealthz(mux, services)
-	routes.RegisterOrders(mux, services)
+	routes.RegisterAccountRoutes(mux, services)
+	routes.RegisterAuthRoutes(mux, services)
 
 	return &Handler{
 		services: services,

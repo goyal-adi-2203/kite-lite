@@ -9,5 +9,5 @@ type SignupInput struct {
 
 type SignupResult struct {
 	User      *domain.User
-	AccountID uint64
+	AccountID string
 }

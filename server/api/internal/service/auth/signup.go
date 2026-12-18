@@ -76,5 +76,5 @@ func (s *AuthService) Signup(ctx context.Context, input SignupInput) (*SignupRes
 	}
 
 	user.PasswordHash = ""
-	return &SignupResult{User: user, AccountID: uint64(accountID)}, nil
+	return &SignupResult{User: user, AccountID: externalID}, nil
 }
