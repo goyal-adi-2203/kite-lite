@@ -50,7 +50,6 @@ Endpoints :
     "quantity": "4",
     "client_order_id": "dummy-account-1-sell-reliance-001"
 }
-
 ```
 
 - Portfolio : GET /accounts/{accountId}/portfolio
