@@ -59,7 +59,7 @@ func run() error {
 
 	// Init the services
 	tradingService := trade.NewTradingService(database, orderRepo, accountRepo, instrumentRepo)
-	portfolioService := portfolio.NewPortfolioService(database, portfolioRepo)
+	portfolioService := portfolio.NewPortfolioService(database, portfolioRepo, accountRepo)
 	authService := auth.NewAuthService(database, userRepo, sessionRepo)
 	slog.Info("services initialized")
 
@@ -72,7 +72,7 @@ func run() error {
 	services := service.Services{
 		TradingService:   tradingService,
 		PortfolioService: portfolioService,
-		AuthService: authService,
+		AuthService:      authService,
 	}
 
 	handler, err := apihttp.NewHandler(&services)

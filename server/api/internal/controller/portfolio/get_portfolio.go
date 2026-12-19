@@ -8,6 +8,7 @@ import (
 
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
 	httpmodels "github.com/goyal-adi-2203/kite-lite/server/api/internal/http/models"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/middleware"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/utils"
 )
@@ -18,6 +19,22 @@ func GetPortfolio(services *service.Services) nethttp.HandlerFunc {
 		accountID, err := strconv.ParseUint(accountIDText, 10, 64)
 		if err != nil || accountID == 0 {
 			utils.WriteJSONError(w, nethttp.StatusBadRequest, "invalid account_id")
+			return
+		}
+
+		userID, ok := middleware.UserIDFromContext(r.Context())
+		if !ok {
+			utils.WriteJSONError(w, nethttp.StatusUnauthorized, "authentication required")
+			return
+		}
+
+		_, err = services.PortfolioService.FindOwnedAccount(r.Context(), accountID, userID)
+		if err != nil {
+			if errors.Is(err, domain.ErrAccountNotFound) {
+				utils.WriteJSONError(w, nethttp.StatusForbidden, "account access denied")
+				return
+			}
+			utils.WriteJSONError(w, nethttp.StatusInternalServerError, "could not verify account")
 			return
 		}
 

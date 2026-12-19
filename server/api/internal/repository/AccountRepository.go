@@ -9,5 +9,10 @@ import (
 
 type AccountRepository interface {
 	FindByID(ctx context.Context, id uint64) (*domain.Account, error)
+	FindByIDAndUserID(
+		ctx context.Context,
+		accountID uint64,
+		userID uint64,
+	)(*domain.Account, error)
 }
 

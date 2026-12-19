@@ -25,7 +25,7 @@ func NewAccountRepository(db *sql.DB) *AccountRepository {
 // FindByID implements [repository.AccountRepository].
 func (a *AccountRepository) FindByID(ctx context.Context, id uint64) (*domain.Account, error) {
 	const query = `
-		SELECT id, external_id, currency, available_balance, status, created_at, updated_at
+		SELECT id, user_id, external_id, currency, available_balance, status, created_at, updated_at
 		FROM accounts
 		WHERE id = ?
 	`
@@ -34,6 +34,7 @@ func (a *AccountRepository) FindByID(ctx context.Context, id uint64) (*domain.Ac
 	var balanceValue string
 	err := a.db.QueryRowContext(ctx, query, id).Scan(
 		&account.ID,
+		&account.UserID,
 		&account.ExternalID,
 		&account.Currency,
 		&balanceValue,
@@ -58,3 +59,52 @@ func (a *AccountRepository) FindByID(ctx context.Context, id uint64) (*domain.Ac
 
 	return account, nil
 }
+
+
+// FindByIDAndUserID implements [repository.AccountRepository].
+func (a *AccountRepository) FindByIDAndUserID(
+	ctx context.Context,
+	accountID uint64,
+	userID uint64,
+) (*domain.Account, error) {
+    const query = `
+        SELECT id, user_id, external_id, currency,
+               available_balance, status, created_at, updated_at
+        FROM accounts
+        WHERE id = ? AND user_id = ?
+    `
+
+	account := &domain.Account{}
+	var balanceValue string
+
+	err := a.db.QueryRowContext(ctx, query, accountID, userID).Scan(
+        &account.ID,
+        &account.UserID,
+        &account.ExternalID,
+        &account.Currency,
+        &balanceValue,
+        &account.Status,
+        &account.CreatedAt,
+        &account.UpdatedAt,
+    )
+
+    if errors.Is(err, sql.ErrNoRows) {
+        return nil, fmt.Errorf(
+            "account %d does not belong to user %d: %w",
+            accountID,
+            userID,
+            domain.ErrAccountNotFound,
+        )
+    }
+    if err != nil {
+        return nil, fmt.Errorf("find owned account: %w", err)
+    }
+
+    balance, err := decimal.NewFromString(strings.TrimSpace(balanceValue))
+    if err != nil {
+        return nil, fmt.Errorf("parse account balance: %w", err)
+    }
+    account.AvailableBalance = balance
+    return account, nil
+}
+
