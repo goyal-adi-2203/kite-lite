@@ -1,24 +1,27 @@
 package models
 
-
 type SignupRequest struct {
-	Email		string	`json:"email"`
-	Password	string	`json:"password"` 	
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }
 
 type SignupResponse struct {
-	User 	PublicUser `json:"user"`
-    AccountID string `json:"account_id"`
+	User      PublicUser `json:"user"`
+	AccountID string     `json:"account_id"`
 }
 
 type PublicUser struct {
-    ID            uint64 `json:"id"`
-    Email         string `json:"email"`
-    Status        string `json:"status"`
-    EmailVerified bool   `json:"email_verified"`
+	ID            uint64 `json:"id"`
+	Email         string `json:"email"`
+	Status        string `json:"status"`
+	EmailVerified bool   `json:"email_verified"`
 }
 
 type SigninResponse struct {
-	User 	PublicUser `json:"user"`
-    ExpiresIn int64 `json:"expires_in"`
+	User      PublicUser `json:"user"`
+	ExpiresIn int64      `json:"expires_in"`
+}
+
+type EmailVerificationConfirmRequest struct {
+	OTP string `json:"otp"`
 }

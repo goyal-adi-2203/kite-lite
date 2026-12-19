@@ -21,7 +21,7 @@ func TestHealthz(t *testing.T) {
 		TradingService:   trade.NewTradingService(nil, nil, nil),
 		PortfolioService: portfolio.NewPortfolioService(nil, nil),
 		AccountService:   account.NewAccountService(nil),
-		AuthService:      auth.NewAuthService(nil, nil, nil),
+		AuthService:      auth.NewAuthService(nil, nil, nil, nil, nil),
 	})
 	if err != nil {
 		t.Fatalf("NewHandler() error: %v", err)

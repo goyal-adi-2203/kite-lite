@@ -27,6 +27,8 @@ func RegisterAuthRoutes(mux *nethttp.ServeMux, services *service.Services) {
 	mux.Handle("GET /me", requireAuth(auth.GetMe(services)))
 	mux.Handle("POST /auth/logout", requireAuth(auth.Logout(services)))
 	mux.Handle("POST /auth/logout-all", requireAuth(auth.LogoutAll(services)))
+	mux.Handle("POST /auth/email-verification/request", requireAuth(auth.RequestEmailVerification(services)))
+	mux.Handle("POST /auth/email-verification/confirm", requireAuth(auth.ConfirmEmailVerification(services)))
 }
 
 // Register Account Routes

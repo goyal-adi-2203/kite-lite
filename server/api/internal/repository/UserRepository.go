@@ -11,4 +11,5 @@ type UserRepository interface {
 	Create(ctx context.Context, tx *sql.Tx, user *domain.User) (*domain.User, error)
 	FindByID(ctx context.Context, id uint64) (*domain.User, error)
 	FindByEmail(ctx context.Context, email string) (*domain.User, error)
+	SetEmailVerified(ctx context.Context, tx *sql.Tx, id uint64) error
 }

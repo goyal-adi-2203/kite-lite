@@ -127,3 +127,23 @@ func (r *UserRepository) findByIDTx(ctx context.Context, tx *sql.Tx, id uint64) 
 	}
 	return user, nil
 }
+
+func (r *UserRepository) SetEmailVerified(ctx context.Context, tx *sql.Tx, id uint64) error {
+	result, err := tx.ExecContext(ctx, `
+		UPDATE users
+		SET email_verified = TRUE, updated_at = UTC_TIMESTAMP(6)
+		WHERE id = ? AND email_verified = FALSE
+	`, id)
+	if err != nil {
+		return fmt.Errorf("mark email verified: %w", err)
+	}
+
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("get email verification affected rows: %w", err)
+	}
+	if affected != 1 {
+		return fmt.Errorf("user %d is already verified or does not exist", id)
+	}
+	return nil
+}

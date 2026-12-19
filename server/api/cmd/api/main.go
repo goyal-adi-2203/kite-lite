@@ -14,6 +14,7 @@ import (
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/account"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/auth"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/email"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/portfolio"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/storage/mysql"
@@ -56,13 +57,26 @@ func run() error {
 	portfolioRepo := mysql.NewPortfolioRepository(database)
 	userRepo := mysql.NewUserRepository(database)
 	sessionRepo := mysql.NewSessionRepository(database)
+	verificationRepo := mysql.NewVerificationRepository(database)
 	slog.Info("repositories initialized")
 
 	// Init the services
 	tradingService := trade.NewTradingService(database, orderRepo, instrumentRepo)
 	portfolioService := portfolio.NewPortfolioService(database, portfolioRepo)
 	accountService := account.NewAccountService(accountRepo)
-	authService := auth.NewAuthService(database, userRepo, sessionRepo)
+	
+	emailService, err := email.NewSMTPEmailService()
+	if err != nil {
+		return fmt.Errorf("Init email service")
+	}
+
+	authService := auth.NewAuthService(
+		database,
+		userRepo,
+		sessionRepo,
+		verificationRepo,
+		emailService,
+	)
 	slog.Info("services initialized")
 
 	// Set up the HTTP server
