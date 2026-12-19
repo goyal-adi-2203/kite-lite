@@ -53,3 +53,20 @@ Endpoints :
 ```
 
 - Portfolio : GET /accounts/{accountId}/portfolio
+- Auth :
+    - SIGNUP : POST /auth/signup
+    - SIGNIN : POST /auth/signin
+
+```
+{
+    "email": "aditya@gmail.com",
+    "password": "password"
+}
+```
+
+```
+{
+    "email": "aditya@gmail.com",
+    "password": "password"
+}
+```
