@@ -11,3 +11,12 @@ type SignupResult struct {
 	User      *domain.User
 	AccountID string
 }
+
+type SigninInput struct {
+	Email		string
+	Password	string
+}
+
+type SigninResult struct {
+	User *domain.User
+}
