@@ -18,11 +18,3 @@ func NewAccountService(accountRepo repository.AccountRepository) *AccountService
 func (s *AccountService) FindByID(ctx context.Context, accountID uint64) (*domain.Account, error) {
 	return s.accountRepo.FindByID(ctx, accountID)
 }
-
-func (s *AccountService) FindOwnedAccount(
-	ctx context.Context,
-	accountID uint64,
-	userID uint64,
-) (*domain.Account, error) {
-	return s.accountRepo.FindByIDAndUserID(ctx, accountID, userID)
-}

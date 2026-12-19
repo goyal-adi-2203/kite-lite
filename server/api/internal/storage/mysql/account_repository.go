@@ -108,3 +108,62 @@ func (a *AccountRepository) FindByIDAndUserID(
     return account, nil
 }
 
+
+// FindByUserID implements [repository.AccountRepository].
+func (a *AccountRepository) FindByUserID(ctx context.Context, userID uint64) ([]*domain.Account, error) {
+	const query = `
+		SELECT id, user_id, external_id, currency, 
+				available_balance, status, created_at, updated_at
+		FROM accounts
+		WHERE user_id = ?
+		ORDER BY id
+	`
+
+	accounts := []*domain.Account{}
+
+	rows, err := a.db.QueryContext(ctx, query, userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf(
+			"no account found for user %d: %w",
+			userID,
+			domain.ErrAccountNotFound,
+		)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("find owned account: %w", err)
+	}
+	defer rows.Close()
+
+
+	for rows.Next() {
+		acc := &domain.Account{}
+		var balStr string
+
+		if err := rows.Scan(
+			&acc.ID,
+			&acc.UserID,
+			&acc.ExternalID,
+			&acc.Currency,
+			&balStr,
+			&acc.Status,
+			&acc.CreatedAt,
+			&acc.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+
+		balance, err := decimal.NewFromString(strings.TrimSpace(balStr))
+		if err != nil {
+			return nil, fmt.Errorf("parse account balance: %w", err)
+		}
+		acc.AvailableBalance = balance
+
+		accounts = append(accounts, acc)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate owned accounts: %w", err)
+	}
+
+	return accounts, nil
+}

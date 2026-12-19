@@ -14,5 +14,5 @@ type AccountRepository interface {
 		accountID uint64,
 		userID uint64,
 	)(*domain.Account, error)
+	FindByUserID(ctx context.Context, userID uint64) ([]*domain.Account, error)
 }
-
