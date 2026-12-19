@@ -73,8 +73,8 @@ Returns `201 Created`:
 }
 ```
 
-On success, the response sets the access and refresh cookies. The response body
-is the authenticated user's domain object:
+On success (`200 OK`), the response sets the access and refresh cookies. The
+response body is the authenticated user's domain object:
 
 ```json
 {
@@ -171,6 +171,57 @@ On success, returns `200 OK`:
   }
 }
 ```
+
+### Request password reset
+
+`POST /auth/password-reset/request`
+
+This endpoint does not require authentication.
+
+```json
+{
+  "email": "aditya@gmail.com"
+}
+```
+
+On success, returns `200 OK`:
+
+```json
+{
+  "data": {
+    "message": "If the account exists, a password reset code has been sent"
+  }
+}
+```
+
+The request also returns the same success response when the account does not
+exist, avoiding account-existence disclosure.
+
+### Confirm password reset
+
+`POST /auth/password-reset/confirm`
+
+This endpoint does not require authentication.
+
+```json
+{
+  "email": "aditya@gmail.com",
+  "otp": "123456",
+  "new_password": "new-password"
+}
+```
+
+On success, returns `200 OK`:
+
+```json
+{
+  "data": {
+    "password_reset": true
+  }
+}
+```
+
+Invalid or expired reset codes return `400 Bad Request`.
 
 ## Accounts
 
