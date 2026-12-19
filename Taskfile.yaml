@@ -1,0 +1,28 @@
+version: '3'
+
+tasks:
+  dev-air:
+    desc: Run the server with live reload
+    cmds:
+      - cd ./server/api/cmd/api
+      - air 
+  dev:
+    desc: Run the server 
+    cmds:
+      - go run ./server/api/cmd/api
+  migrate:
+    desc: Run the migrations
+    cmds:
+      - go run ./server/api/cmd/migrate
+  seed:
+    desc: Run the seed
+    cmds:
+      - go run ./server/api/cmd/seed
+  build:
+    desc: Compile binary
+    cmds:
+      - go build -o bin/app ./cmd/server
+  test:
+    desc: Run all tests
+    cmds:
+      - go test -v ./...
