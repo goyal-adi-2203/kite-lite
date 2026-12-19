@@ -48,9 +48,9 @@ func (s *TradingService) PlaceMarketOrder(
 		return nil, nil, fmt.Errorf("check existing order: %w", err)
 	}
 
-	account, err := s.accountRepo.FindByID(ctx, input.AccountID)
-	if err != nil {
-		return nil, nil, err
+	account := input.Account
+	if account == nil {
+		return nil, nil, fmt.Errorf("account is required")
 	}
 	if account.Status != "ACTIVE" {
 		return nil, nil, fmt.Errorf("account %d is not active", input.AccountID)

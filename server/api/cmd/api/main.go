@@ -12,6 +12,7 @@ import (
 	db "github.com/goyal-adi-2203/kite-lite/server/api/internal/db"
 	apihttp "github.com/goyal-adi-2203/kite-lite/server/api/internal/http"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/account"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/auth"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/portfolio"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
@@ -58,8 +59,9 @@ func run() error {
 	slog.Info("repositories initialized")
 
 	// Init the services
-	tradingService := trade.NewTradingService(database, orderRepo, accountRepo, instrumentRepo)
-	portfolioService := portfolio.NewPortfolioService(database, portfolioRepo, accountRepo)
+	tradingService := trade.NewTradingService(database, orderRepo, instrumentRepo)
+	portfolioService := portfolio.NewPortfolioService(database, portfolioRepo)
+	accountService := account.NewAccountService(accountRepo)
 	authService := auth.NewAuthService(database, userRepo, sessionRepo)
 	slog.Info("services initialized")
 
@@ -72,6 +74,7 @@ func run() error {
 	services := service.Services{
 		TradingService:   tradingService,
 		PortfolioService: portfolioService,
+		AccountService:   accountService,
 		AuthService:      authService,
 	}
 

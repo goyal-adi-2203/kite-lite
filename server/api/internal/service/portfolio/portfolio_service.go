@@ -8,17 +8,14 @@ import (
 type PortfolioService struct {
 	db            *sql.DB
 	portfolioRepo repository.PortfolioRepository
-	accountRepo   repository.AccountRepository
 }
 
 func NewPortfolioService(
 	database *sql.DB,
 	portfolioRepo repository.PortfolioRepository,
-	accountRepo repository.AccountRepository,
 ) *PortfolioService {
 	return &PortfolioService{
 		db:            database,
 		portfolioRepo: portfolioRepo,
-		accountRepo:   accountRepo,
 	}
 }

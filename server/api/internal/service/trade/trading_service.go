@@ -8,20 +8,17 @@ import (
 type TradingService struct {
 	db             *sql.DB
 	orderRepo      repository.OrderRepository
-	accountRepo    repository.AccountRepository
 	instrumentRepo repository.InstrumentRepository
 }
 
 func NewTradingService(
 	database *sql.DB,
 	orderRepo repository.OrderRepository,
-	accountRepo repository.AccountRepository,
 	instrumentRepo repository.InstrumentRepository,
 ) *TradingService {
 	return &TradingService{
 		db:             database,
 		orderRepo:      orderRepo,
-		accountRepo:    accountRepo,
 		instrumentRepo: instrumentRepo,
 	}
 }

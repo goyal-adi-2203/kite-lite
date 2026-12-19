@@ -69,7 +69,7 @@ func PlaceMarketOrder(services *service.Services) nethttp.HandlerFunc {
 			return
 		}
 
-		_, err = services.TradingService.FindOwnedAccount(
+		account, err := services.AccountService.FindOwnedAccount(
 			r.Context(),
 			accountID,
 			userID,
@@ -93,7 +93,7 @@ func PlaceMarketOrder(services *service.Services) nethttp.HandlerFunc {
 		var order *domain.Order
 		var execution *domain.Execution
 		order, execution, err = services.TradingService.PlaceMarketOrder(r.Context(), trade.PlaceMarketOrderInput{
-			AccountID: accountID, InstrumentID: request.InstrumentID,
+			AccountID: accountID, Account: account, InstrumentID: request.InstrumentID,
 			ClientOrderID: request.ClientOrderID, Side: strings.ToUpper(strings.TrimSpace(request.Side)),
 			Quantity: quantity, ExecutionPrice: simulatedExecutionPrice,
 		})

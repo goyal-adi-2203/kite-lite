@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/account"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/auth"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/portfolio"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
@@ -17,8 +18,9 @@ func TestHealthz(t *testing.T) {
 	rec := httptest.NewRecorder()
 
 	handler, err := NewHandler(&service.Services{
-		TradingService:   trade.NewTradingService(nil, nil, nil, nil),
-		PortfolioService: portfolio.NewPortfolioService(nil, nil, nil),
+		TradingService:   trade.NewTradingService(nil, nil, nil),
+		PortfolioService: portfolio.NewPortfolioService(nil, nil),
+		AccountService:   account.NewAccountService(nil),
 		AuthService:      auth.NewAuthService(nil, nil, nil),
 	})
 	if err != nil {

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/account"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/auth"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/portfolio"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
@@ -9,5 +10,6 @@ import (
 type Services struct {
 	TradingService   *trade.TradingService
 	PortfolioService *portfolio.PortfolioService
+	AccountService   *account.AccountService
 	AuthService      *auth.AuthService
 }

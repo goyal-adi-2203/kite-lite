@@ -28,7 +28,7 @@ func GetPortfolio(services *service.Services) nethttp.HandlerFunc {
 			return
 		}
 
-		_, err = services.PortfolioService.FindOwnedAccount(r.Context(), accountID, userID)
+		_, err = services.AccountService.FindOwnedAccount(r.Context(), accountID, userID)
 		if err != nil {
 			if errors.Is(err, domain.ErrAccountNotFound) {
 				utils.WriteJSONError(w, nethttp.StatusForbidden, "account access denied")

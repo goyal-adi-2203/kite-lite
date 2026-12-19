@@ -24,6 +24,9 @@ func NewHandler(services *service.Services) (nethttp.Handler, error) {
 	if services.PortfolioService == nil {
 		return nil, errors.New("portfolio service is required")
 	}
+	if services.AccountService == nil {
+		return nil, errors.New("account service is required")
+	}
 	if services.AuthService == nil {
 		return nil, errors.New("Auth Service is required")
 	}
