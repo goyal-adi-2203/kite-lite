@@ -1,4 +1,4 @@
-package controller
+package portfolio
 
 import (
 	"encoding/json"
@@ -9,6 +9,7 @@ import (
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
 	httpmodels "github.com/goyal-adi-2203/kite-lite/server/api/internal/http/models"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/utils"
 )
 
 func GetPortfolio(services *service.Services) nethttp.HandlerFunc {
@@ -16,17 +17,17 @@ func GetPortfolio(services *service.Services) nethttp.HandlerFunc {
 		accountIDText := r.PathValue("accountId")
 		accountID, err := strconv.ParseUint(accountIDText, 10, 64)
 		if err != nil || accountID == 0 {
-			writeJSONError(w, nethttp.StatusBadRequest, "invalid account_id")
+			utils.WriteJSONError(w, nethttp.StatusBadRequest, "invalid account_id")
 			return
 		}
 
 		portfolio, err := services.PortfolioService.GetPortfolio(r.Context(), accountID)
 		if err != nil {
 			if errors.Is(err, domain.ErrAccountNotFound) {
-				writeJSONError(w, nethttp.StatusNotFound, "account not found")
+				utils.WriteJSONError(w, nethttp.StatusNotFound, "account not found")
 				return
 			}
-			writeJSONError(w, nethttp.StatusInternalServerError, "could not get portfolio")
+			utils.WriteJSONError(w, nethttp.StatusInternalServerError, "could not get portfolio")
 			return
 		}
 

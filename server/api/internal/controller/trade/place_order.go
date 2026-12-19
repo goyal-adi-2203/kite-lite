@@ -1,4 +1,4 @@
-package controller
+package trade
 
 import (
 	"encoding/json"
@@ -12,6 +12,7 @@ import (
 	httpmodels "github.com/goyal-adi-2203/kite-lite/server/api/internal/http/models"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/utils"
 	"github.com/shopspring/decimal"
 )
 
@@ -57,13 +58,13 @@ func PlaceMarketOrder(services *service.Services) nethttp.HandlerFunc {
 		accountIDText := r.PathValue("accountId")
 		accountID, err := strconv.ParseUint(accountIDText, 10, 64)
 		if err != nil || accountID == 0 {
-			writeJSONError(w, nethttp.StatusBadRequest, "invalid account_id")
+			utils.WriteJSONError(w, nethttp.StatusBadRequest, "invalid account_id")
 			return
 		}
 
 		request, quantity, err := DecodeMarketOrderRequest(r)
 		if err != nil {
-			writeJSONError(w, nethttp.StatusBadRequest, err.Error())
+			utils.WriteJSONError(w, nethttp.StatusBadRequest, err.Error())
 			return
 		}
 
@@ -88,20 +89,20 @@ func writeMarketOrderResponse(
 	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrAccountNotFound):
-			writeJSONError(w, nethttp.StatusNotFound, "account not found")
+			utils.WriteJSONError(w, nethttp.StatusNotFound, "account not found")
 		case errors.Is(err, domain.ErrInstrumentNotFound):
-			writeJSONError(w, nethttp.StatusNotFound, "instrument not found")
+			utils.WriteJSONError(w, nethttp.StatusNotFound, "instrument not found")
 		default:
 			message := strings.ToLower(err.Error())
 			if strings.Contains(message, "insufficient cash") {
-				writeJSONError(w, nethttp.StatusConflict, "insufficient virtual cash")
+				utils.WriteJSONError(w, nethttp.StatusConflict, "insufficient virtual cash")
 				return
 			}
 			if strings.Contains(message, "insufficient position") {
-				writeJSONError(w, nethttp.StatusConflict, "insufficient position")
+				utils.WriteJSONError(w, nethttp.StatusConflict, "insufficient position")
 				return
 			}
-			writeJSONError(w, nethttp.StatusInternalServerError, "could not place order")
+			utils.WriteJSONError(w, nethttp.StatusInternalServerError, "could not place order")
 		}
 		return
 	}
@@ -112,10 +113,4 @@ func writeMarketOrderResponse(
 		Order:     order,
 		Execution: execution,
 	})
-}
-
-func writeJSONError(w nethttp.ResponseWriter, status int, message string) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(map[string]string{"error": message})
 }

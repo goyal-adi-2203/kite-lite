@@ -1,4 +1,4 @@
-package controller
+package auth
 
 import (
 	"encoding/json"
@@ -9,6 +9,7 @@ import (
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/http/models"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/auth"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/utils"
 )
 
 func Signup(services *service.Services) http.HandlerFunc {
@@ -18,7 +19,7 @@ func Signup(services *service.Services) http.HandlerFunc {
 		decoder.DisallowUnknownFields()
 
 		if err := decoder.Decode(&request); err != nil {
-			writeJSONError(w, http.StatusBadRequest, "invalid request")
+			utils.WriteJSONError(w, http.StatusBadRequest, "invalid request")
 			return
 		}
 
@@ -29,15 +30,15 @@ func Signup(services *service.Services) http.HandlerFunc {
 
 		if err != nil {
 			if errors.Is(err, domain.ErrEmailAlreadyUsed) {
-				writeJSONError(w, http.StatusConflict, "email already in use")
+				utils.WriteJSONError(w, http.StatusConflict, "email already in use")
 				return
 			}
 
-			writeJSONError(w, http.StatusBadRequest, err.Error())
+			utils.WriteJSONError(w, http.StatusBadRequest, err.Error())
 			return
 		}
 		if result == nil || result.User == nil {
-			writeJSONError(w, http.StatusInternalServerError, "could not create account")
+			utils.WriteJSONError(w, http.StatusInternalServerError, "could not create account")
 			return
 		}
 

@@ -1,4 +1,4 @@
-package controller
+package healthz
 
 import (
 	"encoding/json"
