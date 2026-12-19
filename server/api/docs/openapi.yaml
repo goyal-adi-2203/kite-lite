@@ -1,0 +1,373 @@
+openapi: 3.0.3
+info:
+  title: Kite Lite API
+  description: Paper-trading API with simulated orders and virtual account funds.
+  version: 0.1.0
+servers:
+  - url: /
+components:
+  securitySchemes:
+    AccessCookie:
+      type: apiKey
+      in: cookie
+      name: kite-lite-access
+      description: Local HTTP cookie name. Production uses __Host-access when COOKIE_SECURE=true.
+    RefreshCookie:
+      type: apiKey
+      in: cookie
+      name: kite-lite-refresh
+      description: Local HTTP cookie name. Production uses __Host-refresh when COOKIE_SECURE=true.
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+    SignupRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 12
+    SigninRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    EmailVerificationConfirmRequest:
+      type: object
+      required: [otp]
+      properties:
+        otp:
+          type: string
+          pattern: '^[0-9]{6}$'
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+    PasswordResetConfirmRequest:
+      type: object
+      required: [email, otp, new_password]
+      properties:
+        email:
+          type: string
+          format: email
+        otp:
+          type: string
+          pattern: '^[0-9]{6}$'
+        new_password:
+          type: string
+          minLength: 12
+    PublicUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: uint64
+        email:
+          type: string
+        status:
+          type: string
+        email_verified:
+          type: boolean
+    SignupResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/PublicUser'
+        account_id:
+          type: string
+    SigninResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            user:
+              $ref: '#/components/schemas/PublicUser'
+            expires_in:
+              type: integer
+    Account:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: uint64
+        external_id:
+          type: string
+        currency:
+          type: string
+        available_balance:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    PlaceOrderRequest:
+      type: object
+      required: [instrument_id, side, order_type, quantity, client_order_id]
+      properties:
+        instrument_id:
+          type: integer
+          format: uint64
+        side:
+          type: string
+          enum: [BUY, SELL]
+        order_type:
+          type: string
+          enum: [MARKET]
+        quantity:
+          type: string
+        client_order_id:
+          type: string
+paths:
+  /healthz:
+    get:
+      tags: [System]
+      summary: Health check
+      responses:
+        '200':
+          description: API is healthy
+  /auth/signup:
+    post:
+      tags: [Authentication]
+      summary: Create a user and initial account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+      responses:
+        '201':
+          description: User and account created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignupResponse'
+        '400':
+          description: Invalid signup data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/signin:
+    post:
+      tags: [Authentication]
+      summary: Sign in and create a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SigninRequest'
+      responses:
+        '200':
+          description: Session cookies set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SigninResponse'
+        '401':
+          description: Invalid credentials
+  /auth/refresh:
+    post:
+      tags: [Authentication]
+      summary: Rotate the session
+      security:
+        - RefreshCookie: []
+      responses:
+        '200':
+          description: New access and refresh cookies set
+        '401':
+          description: Refresh session invalid or expired
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Log out the current session
+      security:
+        - AccessCookie: []
+      responses:
+        '204':
+          description: Session revoked
+        '401':
+          description: Authentication required
+  /auth/logout-all:
+    post:
+      tags: [Authentication]
+      summary: Log out all sessions for the user
+      security:
+        - AccessCookie: []
+      responses:
+        '204':
+          description: Sessions revoked
+        '401':
+          description: Authentication required
+  /auth/password-reset/request:
+    post:
+      tags: [Authentication]
+      summary: Request a password reset OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+      responses:
+        '200':
+          description: Generic success response
+  /auth/password-reset/confirm:
+    post:
+      tags: [Authentication]
+      summary: Confirm a password reset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+      responses:
+        '200':
+          description: Password reset
+        '400':
+          description: Invalid or expired code
+  /auth/email-verification/request:
+    post:
+      tags: [Authentication]
+      summary: Request an email verification OTP
+      security:
+        - AccessCookie: []
+      responses:
+        '200':
+          description: Verification code sent if eligible
+        '429':
+          description: Resend cooldown
+  /auth/email-verification/confirm:
+    post:
+      tags: [Authentication]
+      summary: Confirm an email verification OTP
+      security:
+        - AccessCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationConfirmRequest'
+      responses:
+        '200':
+          description: Email verified
+        '400':
+          description: Invalid or expired code
+        '429':
+          description: Too many attempts
+  /me:
+    get:
+      tags: [Users]
+      summary: Get the authenticated user
+      security:
+        - AccessCookie: []
+      responses:
+        '200':
+          description: Public user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicUser'
+        '401':
+          description: Authentication required
+  /accounts:
+    get:
+      tags: [Accounts]
+      summary: List accounts owned by the authenticated user
+      security:
+        - AccessCookie: []
+      responses:
+        '200':
+          description: Account list
+  /accounts/{accountId}:
+    get:
+      tags: [Accounts]
+      summary: Get an owned account
+      security:
+        - AccessCookie: []
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: uint64
+      responses:
+        '200':
+          description: Account details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '403':
+          description: Account access denied
+  /accounts/{accountId}/orders:
+    post:
+      tags: [Trading]
+      summary: Place a simulated market buy or sell order
+      security:
+        - AccessCookie: []
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: uint64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceOrderRequest'
+      responses:
+        '201':
+          description: Order and execution created
+        '400':
+          description: Invalid request
+        '403':
+          description: Account access denied
+        '409':
+          description: Insufficient cash or position
+  /accounts/{accountId}/portfolio:
+    get:
+      tags: [Portfolio]
+      summary: Get account cash and open positions
+      security:
+        - AccessCookie: []
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: uint64
+      responses:
+        '200':
+          description: Portfolio details
+        '403':
+          description: Account access denied

@@ -4,6 +4,7 @@ import (
 	"errors"
 	nethttp "net/http"
 
+	"github.com/goyal-adi-2203/kite-lite/server/api/docs"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/routes"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 )
@@ -33,6 +34,7 @@ func NewHandler(services *service.Services) (nethttp.Handler, error) {
 
 	mux := nethttp.NewServeMux()
 
+	docs.Register(mux)
 	routes.RegisterHealthz(mux, services)
 	routes.RegisterAuthRoutes(mux, services)
 	routes.RegisterAccountRoutes(mux, services)

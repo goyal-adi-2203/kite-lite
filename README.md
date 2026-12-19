@@ -28,14 +28,34 @@ Run migrations:
 go run ./server/api/cmd/migrate
 ```
 
+## API documentation
+
+Swagger UI is available after starting the API:
+
+- Swagger UI: `http://localhost:8080/swagger/`
+- OpenAPI YAML: `http://localhost:8080/openapi.yaml`
+
+The Swagger UI supports cookie-based authenticated requests. Sign in through
+`POST /auth/signin`, then use the browser cookies in subsequent protected requests.
+
+### Endpoint groups
+
+- **System:** `GET /healthz`
+- **Authentication:** signup, sign-in, refresh, logout, password reset, and email verification
+- **Users:** `GET /me`
+- **Accounts:** list owned accounts and get one owned account
+- **Trading:** place simulated market BUY/SELL orders
+- **Portfolio:** get available cash and open positions
+
 ## Authentication
 
 Authentication uses HttpOnly cookies:
 
-- `__Host-access` - access token, valid for approximately 15 minutes
-- `__Host-refresh` - refresh token, valid for 30 days
+- Local HTTP: `kite-lite-access` and `kite-lite-refresh`
+- Production HTTPS with `COOKIE_SECURE=true`: `__Host-access` and `__Host-refresh`
 
-Set `COOKIE_SECURE=true` when serving over HTTPS.
+The access cookie is valid for approximately 15 minutes; the refresh cookie is
+valid for 30 days.
 
 ### Sign up
 
@@ -74,17 +94,14 @@ Returns `201 Created`:
 ```
 
 On success (`200 OK`), the response sets the access and refresh cookies. The
-response body is the authenticated user's domain object:
+response body contains public user fields:
 
 ```json
 {
-  "ID": 1,
-  "Email": "aditya@gmail.com",
-  "PasswordHash": "",
-  "Status": "ACTIVE",
-  "EmailVerified": true,
-  "CreatedAt": "2026-01-01T00:00:00Z",
-  "UpdatedAt": "2026-01-01T00:00:00Z"
+  "id": 1,
+  "email": "aditya@gmail.com",
+  "status": "ACTIVE",
+  "email_verified": true
 }
 ```
 
@@ -92,7 +109,7 @@ response body is the authenticated user's domain object:
 
 `POST /auth/refresh`
 
-Requires the `__Host-refresh` cookie. On success, replaces both session cookies
+Requires the refresh cookie. On success, replaces both session cookies
 and returns:
 
 ```json
@@ -113,7 +130,7 @@ and returns:
 
 `GET /me`
 
-Requires the `__Host-access` cookie:
+Requires the access cookie:
 
 ```json
 {
@@ -131,14 +148,14 @@ Requires the `__Host-access` cookie:
 - `POST /auth/logout` - ends the current session
 - `POST /auth/logout-all` - ends all sessions for the authenticated user
 
-Both endpoints require the `__Host-access` cookie and return `204 No Content`
+Both endpoints require the access cookie and return `204 No Content`
 after clearing the session cookies.
 
 ### Request email verification
 
 `POST /auth/email-verification/request`
 
-Requires the `__Host-access` cookie. On success, returns `200 OK`:
+Requires the access cookie. On success, returns `200 OK`:
 
 ```json
 {
@@ -154,7 +171,7 @@ Requests made again within 60 seconds return `429 Too Many Requests`.
 
 `POST /auth/email-verification/confirm`
 
-Requires the `__Host-access` cookie.
+Requires the access cookie.
 
 ```json
 {
@@ -225,7 +242,7 @@ Invalid or expired reset codes return `400 Bad Request`.
 
 ## Accounts
 
-All account endpoints require the `__Host-access` cookie.
+All account endpoints require the access cookie.
 
 - `GET /accounts` - list accounts owned by the authenticated user
 - `GET /accounts/{accountId}` - get an owned account
@@ -255,7 +272,7 @@ For example:
 
 `POST /accounts/{accountId}/orders`
 
-Requires the `__Host-access` cookie and account ownership. The API currently
+Requires the access cookie and account ownership. The API currently
 supports market BUY and SELL orders.
 
 BUY example:
@@ -295,7 +312,7 @@ Returns `201 Created` with the created order and execution:
 
 `GET /accounts/{accountId}/portfolio`
 
-Requires the `__Host-access` cookie and account ownership. Returns `200 OK`
+Requires the access cookie and account ownership. Returns `200 OK`
 with the account's available cash and positions:
 
 ```json

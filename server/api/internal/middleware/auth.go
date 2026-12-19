@@ -18,7 +18,7 @@ const (
 func RequireAuth(authService *auth.AuthService) func(http.Handler) http.Handler {
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			cookie, err := r.Cookie("__Host-access")
+			cookie, err := r.Cookie(utils.AccessCookieName())
 			if err != nil {
 				utils.WriteJSONError(w, http.StatusUnauthorized, "authentication required")
 				return

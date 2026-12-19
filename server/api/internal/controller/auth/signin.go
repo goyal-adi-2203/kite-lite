@@ -33,25 +33,7 @@ func Signin(services *service.Services) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		http.SetCookie(w, &http.Cookie{
-			Name:     "__Host-access",
-			Value:    result.AccessToken,
-			Path:     "/",
-			HttpOnly: true,
-			Secure:   cookieSecure(),
-			SameSite: http.SameSiteLaxMode,
-			MaxAge:   int(result.AccessExpiresIn),
-		})
-
-		http.SetCookie(w, &http.Cookie{
-			Name:     "__Host-refresh",
-			Value:    result.RefreshToken,
-			Path:     "/",
-			HttpOnly: true,
-			Secure:   cookieSecure(),
-			SameSite: http.SameSiteLaxMode,
-			MaxAge:   30 * 24 * 60 * 60,
-		})
+		SetSessionCookies(w, result)
 		_ = json.NewEncoder(w).Encode(result.User)
 	}
 }
