@@ -10,7 +10,7 @@ the application does not route orders to a broker or handle real money.
 Run the API from the repository root:
 
 ```powershell
-go run ./services/api/cmd/api
+go run ./server/api/cmd/api
 ```
 
 The health endpoint is available at `http://localhost:8080/healthz`. Set
@@ -19,54 +19,211 @@ The health endpoint is available at `http://localhost:8080/healthz`. Set
 Run the API tests with:
 
 ```powershell
-go test ./services/api/...
+go test ./server/api/...
 ```
 
-Migrations :
-go run ./services/api/cmd/migrate
+Run migrations:
 
-Endpoints :
-
-- health : GET /healthz
-- Trade : POST /accounts/{accountId}/orders
-    - BUY : /accounts/1/orders
-    - SELL : /accounts/1/orders
-
+```powershell
+go run ./server/api/cmd/migrate
 ```
+
+## Authentication
+
+Authentication uses HttpOnly cookies:
+
+- `__Host-access` - access token, valid for approximately 15 minutes
+- `__Host-refresh` - refresh token, valid for 30 days
+
+Set `COOKIE_SECURE=true` when serving over HTTPS.
+
+### Sign up
+
+`POST /auth/signup`
+
+```json
 {
-    "instrument_id": 1,
-    "side": "BUY",
-    "order_type": "MARKET",
-    "quantity": "10",
-    "client_order_id": "dummy-account-1-buy-reliance-001"
-}
-```
-   
-```
-{
-    "instrument_id": 1,
-    "side": "SELL",
-    "order_type": "MARKET",
-    "quantity": "4",
-    "client_order_id": "dummy-account-1-sell-reliance-001"
+  "email": "aditya@gmail.com",
+  "password": "password"
 }
 ```
 
-- Portfolio : GET /accounts/{accountId}/portfolio
-- Auth :
-    - SIGNUP : POST /auth/signup
-    - SIGNIN : POST /auth/signin
+Returns `201 Created`:
 
-```
+```json
 {
+  "user": {
+    "id": 1,
     "email": "aditya@gmail.com",
-    "password": "password"
+    "status": "ACTIVE",
+    "email_verified": false
+  },
+  "account_id": "..."
 }
 ```
 
-```
+### Sign in
+
+`POST /auth/signin`
+
+```json
 {
+  "email": "aditya@gmail.com",
+  "password": "password"
+}
+```
+
+On success, the response sets the access and refresh cookies. The response body
+contains the authenticated user's public fields.
+
+### Refresh session
+
+`POST /auth/refresh`
+
+Requires the `__Host-refresh` cookie. On success, replaces both session cookies
+and returns:
+
+```json
+{
+  "data": {
+    "user": {
+      "id": 1,
+      "email": "aditya@gmail.com",
+      "status": "ACTIVE",
+      "email_verified": true
+    },
+    "expires_in": 900
+  }
+}
+```
+
+### Get current user
+
+`GET /me`
+
+Requires the `__Host-access` cookie:
+
+```json
+{
+  "data": {
+    "id": 1,
     "email": "aditya@gmail.com",
-    "password": "password"
+    "status": "ACTIVE",
+    "email_verified": true
+  }
+}
+```
+
+### Log out
+
+- `POST /auth/logout` - ends the current session
+- `POST /auth/logout-all` - ends all sessions for the authenticated user
+
+Both endpoints require the `__Host-access` cookie and return `204 No Content`
+after clearing the session cookies.
+
+## Accounts
+
+All account endpoints require the `__Host-access` cookie.
+
+- `GET /accounts` - list accounts owned by the authenticated user
+- `GET /accounts/{accountId}` - get an owned account
+
+For example:
+
+```json
+{
+  "data": {
+    "accounts": [
+      {
+        "id": 1,
+        "external_id": "...",
+        "currency": "INR",
+        "available_balance": "100000",
+        "status": "ACTIVE",
+        "created_at": "2026-01-01T00:00:00Z"
+      }
+    ]
+  }
+}
+```
+
+`GET /accounts/{accountId}` returns a single account object in `data`.
+
+## Orders
+
+`POST /accounts/{accountId}/orders`
+
+Requires the `__Host-access` cookie and account ownership. The API currently
+supports market BUY and SELL orders.
+
+BUY example:
+
+```json
+{
+  "instrument_id": 1,
+  "side": "BUY",
+  "order_type": "MARKET",
+  "quantity": "10",
+  "client_order_id": "dummy-account-1-buy-reliance-001"
+}
+```
+
+SELL example:
+
+```json
+{
+  "instrument_id": 1,
+  "side": "SELL",
+  "order_type": "MARKET",
+  "quantity": "4",
+  "client_order_id": "dummy-account-1-sell-reliance-001"
+}
+```
+
+Returns `201 Created` with the created order and execution:
+
+```json
+{
+  "order": {},
+  "execution": {}
+}
+```
+
+## Portfolio
+
+`GET /accounts/{accountId}/portfolio`
+
+Requires the `__Host-access` cookie and account ownership. Returns `200 OK`
+with the account's available cash and positions:
+
+```json
+{
+  "portfolio": {
+    "AccountID": 1,
+    "Currency": "INR",
+    "AvailableBalance": "100000",
+    "Positions": []
+  }
+}
+```
+
+## Health
+
+`GET /healthz`
+
+```json
+{
+  "status": "ok"
+}
+```
+
+## Error responses
+
+Errors use a JSON response in this format:
+
+```json
+{
+  "error": "authentication required"
 }
 ```
