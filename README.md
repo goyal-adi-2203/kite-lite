@@ -74,7 +74,19 @@ Returns `201 Created`:
 ```
 
 On success, the response sets the access and refresh cookies. The response body
-contains the authenticated user's public fields.
+is the authenticated user's domain object:
+
+```json
+{
+  "ID": 1,
+  "Email": "aditya@gmail.com",
+  "PasswordHash": "",
+  "Status": "ACTIVE",
+  "EmailVerified": true,
+  "CreatedAt": "2026-01-01T00:00:00Z",
+  "UpdatedAt": "2026-01-01T00:00:00Z"
+}
+```
 
 ### Refresh session
 
@@ -121,6 +133,44 @@ Requires the `__Host-access` cookie:
 
 Both endpoints require the `__Host-access` cookie and return `204 No Content`
 after clearing the session cookies.
+
+### Request email verification
+
+`POST /auth/email-verification/request`
+
+Requires the `__Host-access` cookie. On success, returns `200 OK`:
+
+```json
+{
+  "data": {
+    "message": "If eligible, a verification code has been sent"
+  }
+}
+```
+
+Requests made again within 60 seconds return `429 Too Many Requests`.
+
+### Confirm email verification
+
+`POST /auth/email-verification/confirm`
+
+Requires the `__Host-access` cookie.
+
+```json
+{
+  "otp": "123456"
+}
+```
+
+On success, returns `200 OK`:
+
+```json
+{
+  "data": {
+    "email_verified": true
+  }
+}
+```
 
 ## Accounts
 
