@@ -1,0 +1,87 @@
+# Future Scope
+
+- Authentication and account recovery
+  - FOR REVIEW:
+    - Database OTP storage provides expiry, attempt limits, invalidation, resend cooldown, and restart durability. Redis, signed challenges, or external OTP providers are alternatives to review later.
+  - MVP:
+    - Email verification with a 6-digit OTP.
+    - OTP expires after 10 minutes and allows 3 attempts.
+    - Store only a SHA-256 OTP hash.
+    - Allow resend after a short cooldown.
+    - Return generic success responses.
+    - Use a development email adapter until a production provider is available.
+  - Later:
+    - Use secure magic links for recovery.
+    - Add trusted devices or MFA.
+    - Add account lockout and suspicious-recovery notifications.
+    - Keep password-reset codes separate from email-verification codes.
+
+- Trading and market data
+  - MVP:
+    - Use one fixed or mock execution price.
+    - Support market BUY and SELL orders.
+    - Store virtual cash and positions in MySQL.
+    - Preserve order idempotency and transaction rollback.
+  - Later:
+    - Use and normalize quotes from external providers.
+    - Track provider, timestamp, and stale-quote status.
+    - Cache active quotes in Redis.
+    - Handle provider-specific rate limits.
+    - Add WebSocket or SSE quote streaming.
+    - Review legal, licensing, custody, and compliance requirements for real funds.
+    - Add broker OAuth and order-routing integrations.
+    - Reconcile broker orders, executions, cancellations, and positions.
+    - Keep real-money and simulated-money paths separate.
+
+- Backend
+  - MVP:
+    - Build a modular Go monolith.
+    - Use MySQL as the source of truth.
+    - Use repository interfaces at domain boundaries.
+    - Use MySQL transactions for account changes.
+  - Later:
+    - Use Redis for quotes, instruments, and rate-limit counters.
+    - Accelerate short-lived sessions with Redis.
+    - Never store trading or balance authority in Redis.
+    - Extract market-data first, then services only if scaling or ownership requires it.
+    - Use durable events or an outbox rather than direct Redis coupling.
+
+- Security
+  - MVP:
+    - Hash passwords with Argon2id.
+    - Use HttpOnly session cookies.
+    - Rotate refresh tokens.
+    - Support session and account revocation.
+    - Check account ownership.
+  - Later:
+    - Add MFA and WebAuthn/passkeys.
+    - Add device recognition and security notifications.
+    - Add admin and role-based authorization.
+    - Add threat detection and audit analytics.
+    - Use hardware-backed keys where required.
+
+- Infrastructure
+  - MVP:
+    - Use local MySQL or a MySQL container.
+    - Store secrets in environment variables.
+    - Provide a migration runner.
+    - Add health and structured logging.
+  - Later:
+    - Use managed MySQL with backups and point-in-time recovery.
+    - Use a secret manager.
+    - Add metrics, tracing, and alerting.
+    - Support blue-green or rolling deployments.
+    - Add TLS termination and a staged production environment.
+
+- Frontend
+  - MVP:
+    - Add sign-up and sign-in.
+    - Add account and portfolio views.
+    - Add instrument search and watchlists.
+    - Add buy and sell forms.
+    - Add order and execution history.
+  - Later:
+    - Add live quote updates and reconnect handling.
+    - Add charts and indicators.
+    - Add mobile applications.
+    - Add order and account-recovery notifications.

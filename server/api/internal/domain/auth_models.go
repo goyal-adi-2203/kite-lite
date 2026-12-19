@@ -13,3 +13,14 @@ type Session struct {
 	LastUsedAt       *time.Time
 	CreatedAt        time.Time
 }
+
+type VerificationCode struct {
+    ID        uint64
+    UserID    uint64
+    Purpose   string
+    CodeHash  string
+    Attempts  uint8
+    ExpiresAt time.Time
+    UsedAt    *time.Time
+    CreatedAt time.Time
+}
