@@ -54,12 +54,13 @@ func run() error {
 	orderRepo := mysql.NewOrderRepository(database)
 	portfolioRepo := mysql.NewPortfolioRepository(database)
 	userRepo := mysql.NewUserRepository(database)
+	sessionRepo := mysql.NewSessionRepository(database)
 	slog.Info("repositories initialized")
 
 	// Init the services
 	tradingService := trade.NewTradingService(database, orderRepo, accountRepo, instrumentRepo)
 	portfolioService := portfolio.NewPortfolioService(database, portfolioRepo)
-	authService := auth.NewAuthService(database, userRepo)
+	authService := auth.NewAuthService(database, userRepo, sessionRepo)
 	slog.Info("services initialized")
 
 	// Set up the HTTP server

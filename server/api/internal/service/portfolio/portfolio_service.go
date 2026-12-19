@@ -7,17 +7,16 @@ import (
 )
 
 type PortfolioService struct {
-	db             *sql.DB
+	db            *sql.DB
 	portfolioRepo repository.PortfolioRepository
 }
 
 func NewPortfolioService(
-	database	*sql.DB,
+	database *sql.DB,
 	portfolioRepo repository.PortfolioRepository,
 ) *PortfolioService {
 	return &PortfolioService{
-		db: database,
+		db:            database,
 		portfolioRepo: portfolioRepo,
 	}
 }
-

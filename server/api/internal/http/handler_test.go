@@ -19,7 +19,7 @@ func TestHealthz(t *testing.T) {
 	handler, err := NewHandler(&service.Services{
 		TradingService:   trade.NewTradingService(nil, nil, nil, nil),
 		PortfolioService: portfolio.NewPortfolioService(nil, nil),
-		AuthService: auth.NewAuthService(nil, nil),
+		AuthService: auth.NewAuthService(nil, nil, nil),
 	})
 	if err != nil {
 		t.Fatalf("NewHandler() error: %v", err)

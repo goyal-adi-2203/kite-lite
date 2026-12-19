@@ -17,3 +17,8 @@ type PublicUser struct {
     Status        string `json:"status"`
     EmailVerified bool   `json:"email_verified"`
 }
+
+type SigninResponse struct {
+	User 	PublicUser `json:"user"`
+    ExpiresIn int64 `json:"expires_in"`
+}

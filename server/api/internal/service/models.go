@@ -7,7 +7,7 @@ import (
 )
 
 type Services struct {
-	TradingService   	*trade.TradingService
-	PortfolioService 	*portfolio.PortfolioService
-	AuthService			*auth.AuthService
+	TradingService   *trade.TradingService
+	PortfolioService *portfolio.PortfolioService
+	AuthService      *auth.AuthService
 }
