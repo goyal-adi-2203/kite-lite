@@ -22,6 +22,8 @@ func RegisterAuthRoutes(mux *nethttp.ServeMux, services *service.Services) {
 	mux.HandleFunc("POST /auth/signup", auth.Signup(services))
 	mux.HandleFunc("POST /auth/signin", auth.Signin(services))
 	mux.HandleFunc("POST /auth/refresh", auth.Refresh(services))
+	mux.HandleFunc("POST /auth/password-reset/request", auth.RequestPasswordReset(services))
+	mux.HandleFunc("POST /auth/password-reset/confirm", auth.ConfirmPasswordReset(services))
 
 	requireAuth := middleware.RequireAuth(services.AuthService)
 	mux.Handle("GET /me", requireAuth(auth.GetMe(services)))

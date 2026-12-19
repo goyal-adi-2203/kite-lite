@@ -10,6 +10,17 @@ import (
 	mail "github.com/wneessen/go-mail"
 )
 
+type EmailService interface {
+	SendOTP(ctx context.Context, recipient, otp string, purpose Purpose) error
+}
+
+type Purpose string
+
+const (
+	PurposeEmailVerification Purpose = "EMAIL_VERIFICATION"
+	PurposePasswordReset     Purpose = "PASSWORD_RESET"
+)
+
 type SMTPEmailService struct {
 	host      string
 	port      int
@@ -62,12 +73,26 @@ func NewSMTPEmailService() (*SMTPEmailService, error) {
 	}, nil
 }
 
-func (s *SMTPEmailService) SendVerificationOTP(ctx context.Context, recipient, otp string) error {
+func (s *SMTPEmailService) SendOTP(ctx context.Context, recipient, otp string, purpose Purpose) error {
 	if strings.TrimSpace(recipient) == "" {
 		return fmt.Errorf("recipient email is required")
 	}
 	if strings.TrimSpace(otp) == "" {
-		return fmt.Errorf("verification OTP is required")
+		return fmt.Errorf("OTP is required")
+	}
+
+	var subject, textBody, htmlBody string
+	switch purpose {
+	case PurposeEmailVerification:
+		subject = "Verify your Kite Lite email"
+		textBody = verificationOTPText(otp)
+		htmlBody = verificationOTPHTML(otp)
+	case PurposePasswordReset:
+		subject = "Reset your Kite Lite password"
+		textBody = passwordResetOTPText(otp)
+		htmlBody = passwordResetOTPHTML(otp)
+	default:
+		return fmt.Errorf("unsupported OTP email purpose: %s", purpose)
 	}
 
 	client, err := mail.NewClient(
@@ -90,12 +115,12 @@ func (s *SMTPEmailService) SendVerificationOTP(ctx context.Context, recipient, o
 		return fmt.Errorf("set SMTP recipient: %w", err)
 	}
 
-	message.Subject("Verify your Kite Lite email")
-	message.SetBodyString(mail.TypeTextPlain, verificationOTPText(otp))
-	message.AddAlternativeString(mail.TypeTextHTML, verificationOTPHTML(otp))
+	message.Subject(subject)
+	message.SetBodyString(mail.TypeTextPlain, textBody)
+	message.AddAlternativeString(mail.TypeTextHTML, htmlBody)
 
 	if err := client.DialAndSendWithContext(ctx, message); err != nil {
-		return fmt.Errorf("send verification email: %w", err)
+		return fmt.Errorf("send OTP email: %w", err)
 	}
 	return nil
 }

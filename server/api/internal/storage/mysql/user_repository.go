@@ -147,3 +147,23 @@ func (r *UserRepository) SetEmailVerified(ctx context.Context, tx *sql.Tx, id ui
 	}
 	return nil
 }
+
+func (r *UserRepository) SetPasswordHash(ctx context.Context, tx *sql.Tx, id uint64, passwordHash string) error {
+	result, err := tx.ExecContext(ctx, `
+		UPDATE users
+		SET password_hash = ?, updated_at = UTC_TIMESTAMP(6)
+		WHERE id = ?
+	`, passwordHash, id)
+	if err != nil {
+		return fmt.Errorf("update password hash: %w", err)
+	}
+
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("get password update affected rows: %w", err)
+	}
+	if affected != 1 {
+		return fmt.Errorf("user %d does not exist", id)
+	}
+	return nil
+}
