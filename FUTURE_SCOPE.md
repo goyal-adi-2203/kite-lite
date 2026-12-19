@@ -1,87 +1,45 @@
-# Future Scope
+# Kite Lite Future Scope
 
-- Authentication and account recovery
-  - FOR REVIEW:
-    - Database OTP storage provides expiry, attempt limits, invalidation, resend cooldown, and restart durability. Redis, signed challenges, or external OTP providers are alternatives to review later.
-  - MVP:
-    - Email verification with a 6-digit OTP.
-    - OTP expires after 10 minutes and allows 3 attempts.
-    - Store only a SHA-256 OTP hash.
-    - Allow resend after a short cooldown.
-    - Return generic success responses.
-    - Use a development email adapter until a production provider is available.
-  - Later:
-    - Use secure magic links for recovery.
-    - Add trusted devices or MFA.
-    - Add account lockout and suspicious-recovery notifications.
-    - Keep password-reset codes separate from email-verification codes.
+## Authentication and Account Recovery
 
-- Trading and market data
-  - MVP:
-    - Use one fixed or mock execution price.
-    - Support market BUY and SELL orders.
-    - Store virtual cash and positions in MySQL.
-    - Preserve order idempotency and transaction rollback.
-  - Later:
-    - Use and normalize quotes from external providers.
-    - Track provider, timestamp, and stale-quote status.
-    - Cache active quotes in Redis.
-    - Handle provider-specific rate limits.
-    - Add WebSocket or SSE quote streaming.
-    - Review legal, licensing, custody, and compliance requirements for real funds.
-    - Add broker OAuth and order-routing integrations.
-    - Reconcile broker orders, executions, cancellations, and positions.
-    - Keep real-money and simulated-money paths separate.
+- **Trusted Devices** — Remember verified devices and challenge unfamiliar devices.
+- **Multi-Factor Authentication** — Add TOTP or WebAuthn as optional account security.
+- **Account Lockout** — Temporarily lock accounts after repeated abuse or failed recovery attempts.
+- **Suspicious Recovery Notifications** — Notify users about password resets or account recovery activity.
+- **OTP State Storage (Review)** — Compare MySQL, Redis, signed challenges, and external OTP providers for scale, expiry, attempt limits, and recovery durability.
 
-- Backend
-  - MVP:
-    - Build a modular Go monolith.
-    - Use MySQL as the source of truth.
-    - Use repository interfaces at domain boundaries.
-    - Use MySQL transactions for account changes.
-  - Later:
-    - Use Redis for quotes, instruments, and rate-limit counters.
-    - Accelerate short-lived sessions with Redis.
-    - Never store trading or balance authority in Redis.
-    - Extract market-data first, then services only if scaling or ownership requires it.
-    - Use durable events or an outbox rather than direct Redis coupling.
+## Security
 
-- Security
-  - MVP:
-    - Hash passwords with Argon2id.
-    - Use HttpOnly session cookies.
-    - Rotate refresh tokens.
-    - Support session and account revocation.
-    - Check account ownership.
-  - Later:
-    - Add MFA and WebAuthn/passkeys.
-    - Add device recognition and security notifications.
-    - Add admin and role-based authorization.
-    - Add threat detection and audit analytics.
-    - Use hardware-backed keys where required.
+- **Distributed Rate Limiting** — Move sign-in, sign-up, OTP, refresh, and password-reset limits to Redis or an edge service.
+- **CORS** — Restrict browser access to an explicit frontend origin.
+- **CSRF Protection** — Validate cookie-authenticated state-changing requests.
+- **Security Headers** — Add CSP, frame, MIME, referrer, permissions, and HSTS headers.
+- **Advanced Auditing** — Record structured security events for threat review and compliance.
+- **Role-Based Authorization** — Add roles and permissions if admin or support access is introduced.
+- **Threat Detection** — Detect unusual sign-ins, rapid credential attempts, and account-recovery abuse.
 
-- Infrastructure
-  - MVP:
-    - Use local MySQL or a MySQL container.
-    - Store secrets in environment variables.
-    - Provide a migration runner.
-    - Add health and structured logging.
-  - Later:
-    - Use managed MySQL with backups and point-in-time recovery.
-    - Use a secret manager.
-    - Add metrics, tracing, and alerting.
-    - Support blue-green or rolling deployments.
-    - Add TLS termination and a staged production environment.
+## Trading and Market Data
 
-- Frontend
-  - MVP:
-    - Add sign-up and sign-in.
-    - Add account and portfolio views.
-    - Add instrument search and watchlists.
-    - Add buy and sell forms.
-    - Add order and execution history.
-  - Later:
-    - Add live quote updates and reconnect handling.
-    - Add charts and indicators.
-    - Add mobile applications.
-    - Add order and account-recovery notifications.
+- **Live Quote Integration** — Normalize quotes and preserve provider, timestamp, and freshness metadata.
+- **Quote Caching** — Cache instruments and active quotes in Redis.
+- **Real-Time Updates** — Add WebSocket or SSE quote streaming.
+- **Real Broker Trading** — Add licensed broker OAuth and order routing after custody, reconciliation, and compliance requirements are addressed.
+
+## Backend Architecture
+
+- **Microservices** — Extract market-data ingestion or other boundaries only when independent scaling or ownership is needed.
+- **Durable Events** — Use outbox, message brokers, or event streams for cross-service integration.
+- **Redis Session Acceleration** — Cache short-lived session lookups if database load requires it.
+
+## Infrastructure
+
+- **Managed MySQL** — Use managed databases with backups and point-in-time recovery.
+- **Observability** — Add metrics, traces, structured logs, dashboards, and alerts.
+- **Production Secrets** — Use a secret manager and rotate production credentials.
+- **Production Deployment** — Add TLS, blue-green or rolling deployment, and staged environments.
+
+## Frontend
+
+- **Trading Interface** — Add account, portfolio, watchlist, order-entry, and order-history screens.
+- **Real-Time UI** — Add live quote updates, reconnect handling, charts, and notifications.
+- **Mobile Applications** — Build native or cross-platform clients after the API contract stabilizes.
