@@ -3,6 +3,7 @@ import { CssBaseline, ThemeProvider as MuiThemeProvider } from "@mui/material";
 import type { PaletteMode } from "@mui/material";
 import {
 	createContext,
+	type ChangeEvent,
 	type MouseEvent,
 	type ReactNode,
 	useContext,
@@ -13,7 +14,9 @@ import { createAppTheme } from "./theme";
 
 type ThemeContextValue = {
 	mode: PaletteMode;
-	toggleTheme: (event: MouseEvent<HTMLElement>) => void;
+	toggleTheme: (
+		event: MouseEvent<HTMLElement> | ChangeEvent<HTMLInputElement>,
+	) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -31,7 +34,9 @@ function initialMode(): PaletteMode {
 export function AppThemeProvider({ children }: { children: ReactNode }) {
 	const [mode, setMode] = useState<PaletteMode>(initialMode);
 
-	const toggleTheme = (event: MouseEvent<HTMLElement>) => {
+	const toggleTheme = (
+		event: MouseEvent<HTMLElement> | ChangeEvent<HTMLInputElement>,
+	) => {
 		const nextMode: PaletteMode = mode === "light" ? "dark" : "light";
 
 		const applyMode = () => {
