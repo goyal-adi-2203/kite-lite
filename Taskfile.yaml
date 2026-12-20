@@ -1,10 +1,15 @@
 version: '3'
 
 tasks:
+  client:
+    desc: Run the client server
+    dir: ./client
+    cmds:
+      - npm run dev
   dev-air:
     desc: Run the server with live reload
+    dir: ./server/api/cmd/api
     cmds:
-      - cd ./server/api/cmd/api
       - air 
   dev:
     desc: Run the server 
