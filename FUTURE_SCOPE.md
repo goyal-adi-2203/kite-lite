@@ -40,6 +40,10 @@
 
 ## Frontend
 
+- **Instrument and Trading Discovery APIs** — Add instrument list/search/detail endpoints and stable instrument identifiers for frontend discovery.
+- **Order History APIs** — Add order list/detail endpoints and pagination conventions.
+- **Watchlist APIs** — Add watchlist CRUD and account-specific watchlist state.
+- **Market Quote APIs** — Add quote detail endpoints or a streaming protocol for live prices and charts.
 - **Trading Interface** — Add account, portfolio, watchlist, order-entry, and order-history screens.
 - **Real-Time UI** — Add live quote updates, reconnect handling, charts, and notifications.
 - **Mobile Applications** — Build native or cross-platform clients after the API contract stabilizes.
