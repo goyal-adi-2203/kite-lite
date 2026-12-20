@@ -11,6 +11,7 @@ import (
 
 	db "github.com/goyal-adi-2203/kite-lite/server/api/internal/db"
 	apihttp "github.com/goyal-adi-2203/kite-lite/server/api/internal/http"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/middleware"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/account"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/auth"
@@ -64,7 +65,7 @@ func run() error {
 	tradingService := trade.NewTradingService(database, orderRepo, instrumentRepo)
 	portfolioService := portfolio.NewPortfolioService(database, portfolioRepo)
 	accountService := account.NewAccountService(accountRepo)
-	
+
 	emailService, err := email.NewSMTPEmailService()
 	if err != nil {
 		return fmt.Errorf("Init email service")
@@ -99,7 +100,7 @@ func run() error {
 
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           handler,
+		Handler:           middleware.CORS(handler),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

@@ -91,13 +91,72 @@ components:
     SigninResponse:
       type: object
       properties:
+        id:
+          type: integer
+          format: uint64
+        email:
+          type: string
+        status:
+          type: string
+        email_verified:
+          type: boolean
+    AccountsEnvelope:
+      type: object
+      properties:
         data:
           type: object
           properties:
-            user:
-              $ref: '#/components/schemas/PublicUser'
-            expires_in:
+            accounts:
+              type: array
+              items:
+                $ref: '#/components/schemas/Account'
+    AccountEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Account'
+    PortfolioEnvelope:
+      type: object
+      properties:
+        portfolio:
+          type: object
+          properties:
+            AccountID:
               type: integer
+              format: uint64
+            Currency:
+              type: string
+            AvailableBalance:
+              type: string
+            Positions:
+              type: array
+              items:
+                type: object
+                properties:
+                  InstrumentID:
+                    type: integer
+                    format: uint64
+                  Exchange:
+                    type: string
+                  Symbol:
+                    type: string
+                  Name:
+                    type: string
+                    nullable: true
+                  Currency:
+                    type: string
+                  Quantity:
+                    type: string
+                  AverageCost:
+                    type: string
+                    nullable: true
+    OrderEnvelope:
+      type: object
+      properties:
+        order:
+          type: object
+        execution:
+          type: object
     Account:
       type: object
       properties:
@@ -303,6 +362,10 @@ paths:
       responses:
         '200':
           description: Account list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountsEnvelope'
   /accounts/{accountId}:
     get:
       tags: [Accounts]
@@ -322,7 +385,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Account'
+                $ref: '#/components/schemas/AccountEnvelope'
         '403':
           description: Account access denied
   /accounts/{accountId}/orders:
@@ -347,6 +410,10 @@ paths:
       responses:
         '201':
           description: Order and execution created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderEnvelope'
         '400':
           description: Invalid request
         '403':
@@ -369,5 +436,9 @@ paths:
       responses:
         '200':
           description: Portfolio details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioEnvelope'
         '403':
           description: Account access denied
