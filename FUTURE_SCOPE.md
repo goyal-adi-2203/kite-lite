@@ -40,6 +40,7 @@
 
 ## Frontend
 
+- **Tablet Navigation** — Design tablet-specific navigation behavior and breakpoints distinct from mobile and desktop layouts.
 - **Instrument and Trading Discovery APIs** — Add instrument list/search/detail endpoints and stable instrument identifiers for frontend discovery.
 - **Order History APIs** — Add order list/detail endpoints and pagination conventions.
 - **Watchlist APIs** — Add watchlist CRUD and account-specific watchlist state.

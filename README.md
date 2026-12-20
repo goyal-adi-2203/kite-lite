@@ -28,6 +28,20 @@ Run migrations:
 go run ./server/api/cmd/migrate
 ```
 
+## Frontend
+
+The React and TypeScript app is in `client/`. Start the development server from
+that directory:
+
+```powershell
+cd client
+npm install
+npm run dev
+```
+
+Vite serves the app at `http://localhost:5173`. Build and lint it with
+`npm run build` and `npm run lint`.
+
 ## API documentation
 
 Swagger UI is available after starting the API:
