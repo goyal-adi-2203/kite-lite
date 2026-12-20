@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
+
 type PageShellProps = {
     title: string
     description?: string
-    children?: React.ReactNode
+    children?: ReactNode
 };
 
 export default function PageShell({
