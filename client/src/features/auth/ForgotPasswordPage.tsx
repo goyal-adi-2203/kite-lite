@@ -3,7 +3,8 @@ import PageShell from "../PageShell";
 export default function ForgotPasswordPage() {
 	return (
 		<PageShell title="Forgot Password">
-			<p>Forgot Password wireframe</p>
+			<p>Email</p>
+			<p>Send reset OTP</p>
 		</PageShell>
 	);
 }

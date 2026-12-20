@@ -3,7 +3,9 @@ import PageShell from "../PageShell";
 export default function ResetPasswordPage() {
 	return (
 		<PageShell title="Reset Password">
-			<p>Reset Password wireframe</p>
+			<p>Email</p>
+			<p>OTP</p>
+			<p>New password</p>
 		</PageShell>
 	);
 }
