@@ -13,7 +13,7 @@ export default function AccountSelector({
 			<select
 				value={accountId}
 				onChange={(event) => onChange(event.target.value)}
-				className="border px-3 py-2"
+				className="rounded-lg border px-3 py-2 text-sm"
 			>
 				<option value="1">Account 1</option>
 				<option value="2">Account 2</option>

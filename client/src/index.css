@@ -27,3 +27,20 @@ body {
     -webkit-font-feature-settings: "liga";
     -webkit-font-smoothing: antialiased;
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+    animation: theme-wipe 500ms ease-out forwards;
+}
+
+@keyframes theme-wipe {
+    to {
+        clip-path: circle(var(--theme-radius) at var(--theme-x) var(--theme-y));
+    }
+}

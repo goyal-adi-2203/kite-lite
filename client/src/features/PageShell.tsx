@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Box, Typography } from "@mui/material";
 
 type PageShellProps = {
     title: string
@@ -10,10 +11,17 @@ export default function PageShell({
     title, description, children
 }: PageShellProps) {
   return (
-    <section className="p-4 md:p-6">
-        <h1 className="text-xl font-semibold">{title}</h1>
-        {description && <p className="mt-1">{description}</p>}
+    <Box
+      component="section"
+      sx={{
+        minHeight: "100%",
+        bgcolor: "background.default",
+        p: { xs: 2, md: 3 },
+      }}
+    >
+        <Typography variant="h5" sx={{ fontWeight: 700, color: "text.primary" }}>{title}</Typography>
+        {description && <Typography sx={{ mt: 1 }}>{description}</Typography>}
         {children}
-    </section>
+    </Box>
   );
 };
