@@ -1,3 +1,11 @@
+import {
+	Alert,
+	Box,
+	Button,
+	CircularProgress,
+	Typography,
+} from "@mui/material";
+
 type FeedbackStateProps =
 	| { status: "loading"; message?: string }
 	| { status: "empty"; message: string }
@@ -5,21 +13,38 @@ type FeedbackStateProps =
 
 export function FeedbackState(props: FeedbackStateProps) {
 	if (props.status === "loading") {
-		return <p role="status">{props.message ?? "Loading…"}</p>;
+		return (
+			<Box
+				role="status"
+				aria-live="polite"
+				sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
+			>
+				<CircularProgress size={20} aria-label="Loading" />
+				<Typography>{props.message ?? "Loading…"}</Typography>
+			</Box>
+		);
 	}
 
 	if (props.status === "error") {
 		return (
-			<div role="alert">
-				<p>{props.message}</p>
-				{props.onRetry && (
-					<button type="button" onClick={props.onRetry}>
-						Retry
-					</button>
-				)}
-			</div>
+			<Alert
+				severity="error"
+				action={
+					props.onRetry ? (
+						<Button color="inherit" size="small" onClick={props.onRetry}>
+							Retry
+						</Button>
+					) : undefined
+				}
+			>
+				{props.message}
+			</Alert>
 		);
 	}
 
-	return <p>{props.message}</p>;
+	return (
+		<Alert severity="info" variant="outlined" role="status">
+			{props.message}
+		</Alert>
+	);
 }

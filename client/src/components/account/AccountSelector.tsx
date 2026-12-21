@@ -1,23 +1,26 @@
-type AccountSelectorProps = {
-    accountId: string
-    onChange: (accountId: string) => void
-}
+import { SelectField } from "../ui/SelectField";
 
+type AccountSelectorProps = {
+	accountId: string;
+	onChange: (accountId: string) => void;
+};
 
 export default function AccountSelector({
-    accountId, onChange
+	accountId,
+	onChange,
 }: AccountSelectorProps) {
 	return (
-		<label>
-			<span className="sr-only">Selected account</span>
-			<select
-				value={accountId}
-				onChange={(event) => onChange(event.target.value)}
-				className="rounded-lg border px-3 py-2 text-sm"
-			>
-				<option value="1">Account 1</option>
-				<option value="2">Account 2</option>
-			</select>
-		</label>
+		<SelectField
+			id="selected-account"
+			label="Selected account"
+			value={accountId}
+			options={[
+				{ value: "1", label: "Account 1" },
+				{ value: "2", label: "Account 2" },
+			]}
+			onChange={onChange}
+			fullWidth={false}
+			size="small"
+		/>
 	);
 }

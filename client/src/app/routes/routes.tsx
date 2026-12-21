@@ -9,7 +9,7 @@ import VerifyEmailPage from "../../features/auth/VerifyEmailPage";
 import DashboardPage from "../../features/profile/DashboardPage";
 import AccountPage from "../../features/account/AccountPage";
 import PortfolioPage from "../../features/portfolio/PortfolioPage";
-import TradePage from "../../features/order/TradePage";
+import TradePage from "../../features/trade/TradePage";
 import ProfilePage from "../../features/profile/ProfilePage";
 
 export default function AppRoutes() {

@@ -1,56 +1,77 @@
-import { useId, type SelectHTMLAttributes } from "react";
+import {
+	FormControl,
+	FormHelperText,
+	InputLabel,
+	MenuItem,
+	Select,
+} from "@mui/material";
+import { useId } from "react";
 
 type SelectOption = {
 	value: string;
 	label: string;
 };
 
-type SelectFieldProps = Omit<
-	SelectHTMLAttributes<HTMLSelectElement>,
-	"value" | "defaultValue" | "onChange" | "aria-invalid"
-> & {
+type SelectFieldProps = {
+	id?: string;
+	name?: string;
 	label: string;
 	value: string;
 	options: SelectOption[];
 	error?: string;
+	disabled?: boolean;
+	required?: boolean;
+	fullWidth?: boolean;
+	size?: "small" | "medium";
 	onChange: (value: string) => void;
 };
 
 export function SelectField({
-	label,
-	error,
 	id,
+	name,
+	label,
 	value,
 	options,
+	error,
+	disabled,
+	required,
+	fullWidth = true,
+	size = "medium",
 	onChange,
-	"aria-describedby": describedBy,
-	...selectProps
 }: SelectFieldProps) {
 	const generatedId = useId();
 	const fieldId = id ?? generatedId;
-	const errorId = `${fieldId}-error`;
-	const ariaDescribedBy = [describedBy, error ? errorId : undefined]
-		.filter(Boolean)
-		.join(" ") || undefined;
+	const labelId = `${fieldId}-label`;
+	const helperTextId = `${fieldId}-helper-text`;
 
 	return (
-		<div>
-			<label htmlFor={fieldId}>{label}</label>
-			<select
-				{...selectProps}
+		<FormControl
+			fullWidth={fullWidth}
+			error={Boolean(error)}
+			disabled={disabled}
+			required={required}
+			size={size}
+		>
+			<InputLabel id={labelId} size={size}>{label}</InputLabel>
+			<Select
 				id={fieldId}
+				name={name}
+				labelId={labelId}
+				label={label}
 				value={value}
-				onChange={(event) => onChange(event.currentTarget.value)}
-				aria-invalid={Boolean(error)}
-				aria-describedby={ariaDescribedBy}
+				size={size}
+				onChange={(event) => onChange(String(event.target.value))}
+				inputProps={{
+					"aria-describedby": error ? helperTextId : undefined,
+				}}
 			>
 				{options.map((option) => (
-					<option key={option.value} value={option.value}>
+					<MenuItem key={option.value} value={option.value}>
 						{option.label}
-					</option>
+					</MenuItem>
 				))}
-			</select>
-			{error && <div id={errorId}>{error}</div>}
-		</div>
+			</Select>
+			{error && <FormHelperText id={helperTextId}>{error}</FormHelperText>}
+		</FormControl>
 	);
 }

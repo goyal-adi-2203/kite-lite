@@ -1,7 +1,18 @@
+import {
+	Paper,
+	Table,
+	TableBody,
+	TableCell,
+	TableContainer,
+	TableHead,
+	TableRow,
+} from "@mui/material";
+import type { ReactNode } from "react";
+
 type Column<T> = {
 	key: keyof T;
 	header: string;
-	render?: (row: T) => React.ReactNode;
+	render?: (row: T) => ReactNode;
 };
 
 type DataTableProps<T> = {
@@ -18,30 +29,32 @@ export function DataTable<T>({
 	getRowKey,
 }: DataTableProps<T>) {
 	return (
-		<table>
-			<caption>{caption}</caption>
-			<thead>
-				<tr>
-					{columns.map((column) => (
-						<th key={String(column.key)} scope="col">
-							{column.header}
-						</th>
-					))}
-				</tr>
-			</thead>
-			<tbody>
-				{rows.map((row) => (
-					<tr key={getRowKey(row)}>
+		<TableContainer component={Paper} variant="outlined">
+			<Table aria-label={caption}>
+				<caption>{caption}</caption>
+				<TableHead>
+					<TableRow>
 						{columns.map((column) => (
-							<td key={String(column.key)}>
-								{column.render
-									? column.render(row)
-									: String(row[column.key] ?? "")}
-							</td>
+							<TableCell key={String(column.key)} component="th" scope="col">
+								{column.header}
+							</TableCell>
 						))}
-					</tr>
-				))}
-			</tbody>
-		</table>
+					</TableRow>
+				</TableHead>
+				<TableBody>
+					{rows.map((row) => (
+						<TableRow key={getRowKey(row)} hover>
+							{columns.map((column) => (
+								<TableCell key={String(column.key)}>
+									{column.render
+										? column.render(row)
+										: String(row[column.key] ?? "")}
+								</TableCell>
+							))}
+						</TableRow>
+					))}
+				</TableBody>
+			</Table>
+		</TableContainer>
 	);
 }
