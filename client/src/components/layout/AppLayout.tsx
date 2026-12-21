@@ -3,14 +3,18 @@ import AccountSelector from "../account/AccountSelector";
 import { useState } from "react";
 import { getNavigationItems } from "./navigation";
 import { AccountIdProvider } from "../../lib/context/accountIdContext";
-import { AppBar, IconButton, Toolbar, Box, Drawer, BottomNavigation, BottomNavigationAction, Switch } from "@mui/material";
-import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import {
+	AppBar,
+	IconButton,
+	Toolbar,
+	Box,
+	Drawer,
+	BottomNavigation,
+	BottomNavigationAction,
+} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import MenuIcon from "@mui/icons-material/Menu";
-import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
-import { useAppTheme } from "../../lib/theme/ThemeProvider";
-
+import ThemeToggle from "../ui/ThemeToggle";
 
 export default function AppLayout() {
 	const [selectedAccountId, setSelectedAccountId] = useState("1");
@@ -18,7 +22,6 @@ export default function AppLayout() {
 	const navigationItems = getNavigationItems(selectedAccountId);
 	const navigate = useNavigate();
 	const location = useLocation();
-	const { mode, toggleTheme } = useAppTheme();
 
 	function handleAccountChange(accountId: string) {
 		setSelectedAccountId(accountId);
@@ -44,10 +47,19 @@ export default function AppLayout() {
 			>
 				<Toolbar>
 					<IconButton
-						sx={{ display: { xs: "none", md: "inline-flex" }, mr: 1 }}
+						sx={{
+							display: { xs: "none", md: "inline-flex" },
+							mr: 1,
+						}}
 						color="inherit"
-						onClick={() => setSidebarExpanded((expanded) => !expanded)}
-						aria-label={sidebarExpanded ? "Collapse sidebar" : "Expand sidebar"}
+						onClick={() =>
+							setSidebarExpanded((expanded) => !expanded)
+						}
+						aria-label={
+							sidebarExpanded
+								? "Collapse sidebar"
+								: "Expand sidebar"
+						}
 						aria-expanded={sidebarExpanded}
 					>
 						<Box sx={{ display: "grid", placeItems: "center" }}>
@@ -56,8 +68,11 @@ export default function AppLayout() {
 								sx={{
 									gridArea: "1 / 1",
 									opacity: sidebarExpanded ? 0 : 1,
-									transform: sidebarExpanded ? "rotate(-90deg) scale(0.7)" : "none",
-									transition: "opacity 180ms ease, transform 180ms ease",
+									transform: sidebarExpanded
+										? "rotate(-90deg) scale(0.7)"
+										: "none",
+									transition:
+										"opacity 180ms ease, transform 180ms ease",
 								}}
 							/>
 							<CloseIcon
@@ -65,13 +80,24 @@ export default function AppLayout() {
 								sx={{
 									gridArea: "1 / 1",
 									opacity: sidebarExpanded ? 1 : 0,
-									transform: sidebarExpanded ? "none" : "rotate(90deg) scale(0.7)",
-									transition: "opacity 180ms ease, transform 180ms ease",
+									transform: sidebarExpanded
+										? "none"
+										: "rotate(90deg) scale(0.7)",
+									transition:
+										"opacity 180ms ease, transform 180ms ease",
 								}}
 							/>
 						</Box>
 					</IconButton>
-					<Box sx={{ flexGrow: 1, display: "flex", alignItems: "center", gap: 1, fontWeight: 700 }}>
+					<Box
+						sx={{
+							flexGrow: 1,
+							display: "flex",
+							alignItems: "center",
+							gap: 1,
+							fontWeight: 700,
+						}}
+					>
 						<Box
 							component="img"
 							src="/kite-lite-mark.svg"
@@ -86,81 +112,7 @@ export default function AppLayout() {
 							onChange={handleAccountChange}
 						/>
 					</Box>
-					<Switch
-						checked={mode === "dark"}
-						onChange={toggleTheme}
-						slotProps={{ input: { "aria-label": "Enable dark mode" } }}
-						icon={
-							<WbSunnyOutlinedIcon
-								sx={{
-									fontSize: 18,
-									color: "#a86400",
-									width: 22,
-									height: 22,
-									padding: "3px",
-									boxSizing: "border-box",
-									borderRadius: "50%",
-									backgroundColor: "#fff",
-									border: "1px solid #c9c3bc",
-									boxShadow: "0 1px 4px rgba(16, 24, 40, 0.3)",
-								}}
-							/>
-						}
-						checkedIcon={
-							<DarkModeOutlinedIcon
-								sx={{
-									fontSize: 18,
-									color: "#fff",
-									width: 22,
-									height: 22,
-									padding: "3px",
-									boxSizing: "border-box",
-									borderRadius: "50%",
-									backgroundColor: "#344054",
-									border: "1px solid #8792a2",
-									boxShadow: "0 1px 4px rgba(16, 24, 40, 0.3)",
-								}}
-							/>
-						}
-						sx={{
-							display: { xs: "none", md: "inline-flex" },
-							width: 58,
-							height: 36,
-							padding: "3px",
-							"& .MuiSwitch-switchBase": {
-								padding: "7px",
-								"&.Mui-checked": {
-									transform: "translateX(22px)",
-									"& + .MuiSwitch-track": {
-										opacity: 1,
-										backgroundColor: mode === "dark" ? "#667085" : "#dedbd6",
-									},
-								},
-							},
-							"& .MuiSwitch-track": {
-								height: 30,
-								boxSizing: "border-box",
-								borderRadius: 999,
-								opacity: 1,
-								backgroundColor: mode === "dark" ? "#505866" : "#dedbd6",
-								border: mode === "dark" ? "1px solid #667085" : "1px solid #c9c3bc",
-							},
-							"& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-								opacity: 1,
-								backgroundColor: mode === "dark" ? "#505866" : "#dedbd6",
-							},
-						}}
-					/>
-					<IconButton
-						sx={{ display: { xs: "inline-flex", md: "none" } }}
-						color="inherit"
-						onClick={toggleTheme}
-						aria-label="Toggle color theme"
-					>
-						{mode === "dark"
-							? <LightModeOutlinedIcon />
-							: <DarkModeOutlinedIcon />}
-					</IconButton>
+					<ThemeToggle />
 				</Toolbar>
 			</AppBar>
 
@@ -182,7 +134,11 @@ export default function AppLayout() {
 						},
 					}}
 				>
-					<nav className={sidebarExpanded ? "space-y-1 p-3" : "space-y-1 p-2"}>
+					<nav
+						className={
+							sidebarExpanded ? "space-y-1 p-3" : "space-y-1 p-2"
+						}
+					>
 						{navigationItems.map((v) => {
 							return (
 								<NavLink
@@ -190,10 +146,14 @@ export default function AppLayout() {
 									to={v.path}
 									end
 									aria-label={v.label}
-									title={sidebarExpanded ? undefined : v.label}
-									className={sidebarExpanded
-										? "flex items-center rounded-md px-3 py-2"
-										: "flex items-center justify-center rounded-md px-0 py-2"}
+									title={
+										sidebarExpanded ? undefined : v.label
+									}
+									className={
+										sidebarExpanded
+											? "flex items-center rounded-md px-3 py-2"
+											: "flex items-center justify-center rounded-md px-0 py-2"
+									}
 									style={({ isActive }) => ({
 										backgroundColor: isActive
 											? "var(--mui-palette-action-selected)"
@@ -243,7 +203,10 @@ export default function AppLayout() {
 						key={item.path}
 						label={item.label}
 						icon={
-							<span className="material-symbols-outlined" aria-hidden="true">
+							<span
+								className="material-symbols-outlined"
+								aria-hidden="true"
+							>
 								{item.icon}
 							</span>
 						}
