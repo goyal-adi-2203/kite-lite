@@ -14,7 +14,10 @@ export default function PageShell({
     <Box
       component="section"
       sx={{
+        width: "100%",
+        minWidth: 0,
         minHeight: "100%",
+        boxSizing: "border-box",
         p: { xs: 2, md: 3 },
       }}
     >

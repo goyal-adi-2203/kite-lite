@@ -39,7 +39,7 @@ export default function SignInPage() {
 				onSubmit={onSubmit}
 				noValidate
 				spacing={2}
-				sx={{ mt: 3, maxWidth: 420 }}
+				sx={{ mt: 3, width: "100%", minWidth: 0, maxWidth: 420 }}
 			>
 				<TextField
 					{...register("email")}
@@ -58,19 +58,9 @@ export default function SignInPage() {
 				<Button type="submit" loading={isSubmitting}>
 					Sign In
 				</Button>
-				<Box
-					sx={{
-						display: "flex",
-						justifyContent: "space-between",
-						gap: 2,
-						flexWrap: "wrap",
-					}}
-				>
+				<Box sx={{ display: "flex", justifyContent: "flex-start" }}>
 					<MuiLink component={RouterLink} to="/forgot-password">
 						Forgot password?
-					</MuiLink>
-					<MuiLink component={RouterLink} to="/signup">
-						Create account
 					</MuiLink>
 				</Box>
 				{submissionMessage && (
