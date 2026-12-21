@@ -1,5 +1,7 @@
 import PageShell from "../PageShell";
-import { Button, Stack, TextField } from "@mui/material";
+import { Stack } from "@mui/material";
+import { Button } from "../../components/ui/Button";
+import { TextField } from "../../components/ui/TextField";
 
 export default function SignUpPage() {
 	return (

@@ -15,7 +15,6 @@ export default function PageShell({
       component="section"
       sx={{
         minHeight: "100%",
-        bgcolor: "background.default",
         p: { xs: 2, md: 3 },
       }}
     >

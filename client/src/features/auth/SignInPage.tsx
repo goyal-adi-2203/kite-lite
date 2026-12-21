@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { Alert, Box, Link as MuiLink, Stack } from "@mui/material";
 import PageShell from "../PageShell";
 import { Button } from "../../components/ui/Button";
 import { TextField } from "../../components/ui/TextField";
@@ -33,7 +34,13 @@ export default function SignInPage() {
 
 	return (
 		<PageShell title="Sign In">
-			<form onSubmit={onSubmit} noValidate>
+			<Stack
+				component="form"
+				onSubmit={onSubmit}
+				noValidate
+				spacing={2}
+				sx={{ mt: 3, maxWidth: 420 }}
+			>
 				<TextField
 					{...register("email")}
 					label="Email"
@@ -51,14 +58,27 @@ export default function SignInPage() {
 				<Button type="submit" loading={isSubmitting}>
 					Sign In
 				</Button>
-				<p>
-					<Link to="/forgot-password">Forgot password?</Link>
-				</p>
-				<p>
-					<Link to="/signup">Create account</Link>
-				</p>
-				{submissionMessage && <p role="status">{submissionMessage}</p>}
-			</form>
+				<Box
+					sx={{
+						display: "flex",
+						justifyContent: "space-between",
+						gap: 2,
+						flexWrap: "wrap",
+					}}
+				>
+					<MuiLink component={RouterLink} to="/forgot-password">
+						Forgot password?
+					</MuiLink>
+					<MuiLink component={RouterLink} to="/signup">
+						Create account
+					</MuiLink>
+				</Box>
+				{submissionMessage && (
+					<Alert severity="info" role="status">
+						{submissionMessage}
+					</Alert>
+				)}
+			</Stack>
 		</PageShell>
 	);
 }
