@@ -11,13 +11,17 @@ import AccountPage from "../../features/account/AccountPage";
 import PortfolioPage from "../../features/portfolio/PortfolioPage";
 import TradePage from "../../features/trade/TradePage";
 import ProfilePage from "../../features/profile/ProfilePage";
+import RequireAuth from "./RequireAuth";
+import PublicOnly from "./PublicOnly";
 
 export default function AppRoutes() {
 	return (
 		<Routes>
 			<Route element={<AuthLayout />}>
-				<Route path="/signin" element={<SignInPage />} />
-				<Route path="/signup" element={<SignUpPage />} />
+				<Route element={<PublicOnly />}>
+					<Route path="/signin" element={<SignInPage />} />
+					<Route path="/signup" element={<SignUpPage />} />
+				</Route>
 				<Route
 					path="/forgot-password"
 					element={<ForgotPasswordPage />}
@@ -26,18 +30,20 @@ export default function AppRoutes() {
 				<Route path="/verify-email" element={<VerifyEmailPage />} />
 			</Route>
 
-			<Route element={<AppLayout />}>
-				<Route path="/dashboard" element={<DashboardPage />} />
-				<Route path="/accounts/:accountId" element={<AccountPage />} />
-				<Route
-					path="/accounts/:accountId/portfolio"
-					element={<PortfolioPage />}
-				/>
-				<Route
-					path="/accounts/:accountId/trade"
-					element={<TradePage />}
-				/>
-				<Route path="/profile" element={<ProfilePage />} />
+			<Route element={<RequireAuth />}>
+				<Route element={<AppLayout />}>
+					<Route path="/dashboard" element={<DashboardPage />} />
+					<Route path="/accounts/:accountId" element={<AccountPage />} />
+					<Route
+						path="/accounts/:accountId/portfolio"
+						element={<PortfolioPage />}
+					/>
+					<Route
+						path="/accounts/:accountId/trade"
+						element={<TradePage />}
+					/>
+					<Route path="/profile" element={<ProfilePage />} />
+				</Route>
 			</Route>
 
 			<Route path="/" element={<Navigate to="/signin" replace />} />

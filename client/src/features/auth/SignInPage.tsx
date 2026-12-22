@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Alert, Box, Link as MuiLink, Stack } from "@mui/material";
@@ -10,13 +9,15 @@ import {
 	signInSchema,
 	type SignInFormValues,
 } from "../../lib/validations/auth";
-
+import { useAuth } from "../../lib/auth/useAuth";
+import { getAuthFormError } from "../../lib/auth/formErrors";
 
 export default function SignInPage() {
-	const [submissionMessage, setSubmissionMessage] = useState("");
 	const {
 		register,
 		handleSubmit,
+		clearErrors,
+		setError,
 		formState: { errors, isSubmitting },
 	} = useForm<SignInFormValues>({
 		resolver: zodResolver(signInSchema),
@@ -26,10 +27,29 @@ export default function SignInPage() {
 		},
 	});
 
-	const onSubmit = handleSubmit(() => {
-		setSubmissionMessage(
-			"Form validation passed. Sign-in is not connected yet.",
-		);
+	const location = useLocation();
+	const navigate = useNavigate();
+	const { signIn } = useAuth();
+	const navigationState = location.state as {
+		from?: { pathname?: string; search?: string; hash?: string };
+		message?: string;
+	} | null;
+
+	const onSubmit = handleSubmit(async (values) => {
+		clearErrors("root.server");
+
+		try {
+			await signIn(values);
+			const destination = navigationState?.from?.pathname
+				? `${navigationState.from.pathname}${navigationState.from.search ?? ""}${navigationState.from.hash ?? ""}`
+				: "/dashboard";
+			navigate(destination, { replace: true });
+		} catch (error) {
+			setError("root.server", {
+				type: "server",
+				message: getAuthFormError(error, "sign-in"),
+			});
+		}
 	});
 
 	return (
@@ -63,9 +83,14 @@ export default function SignInPage() {
 						Forgot password?
 					</MuiLink>
 				</Box>
-				{submissionMessage && (
+				{navigationState?.message && (
 					<Alert severity="info" role="status">
-						{submissionMessage}
+						{navigationState.message}
+					</Alert>
+				)}
+				{errors.root?.server?.message && (
+					<Alert severity="error" role="alert">
+						{errors.root.server.message}
 					</Alert>
 				)}
 			</Stack>
