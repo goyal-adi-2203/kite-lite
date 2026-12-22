@@ -48,7 +48,10 @@ export default function SignUpPage() {
 	});
 
 	return (
-		<PageShell title="Sign Up">
+		<PageShell
+			title="Create your account"
+			description="Start practicing with simulated trades and virtual funds."
+		>
 			<Stack
 				component="form"
 				onSubmit={onSubmit}

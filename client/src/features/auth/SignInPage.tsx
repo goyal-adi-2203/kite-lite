@@ -53,7 +53,10 @@ export default function SignInPage() {
 	});
 
 	return (
-		<PageShell title="Sign In">
+		<PageShell
+			title="Sign In"
+			description="Welcome back. Sign in to continue practicing."
+		>
 			<Stack
 				component="form"
 				onSubmit={onSubmit}
