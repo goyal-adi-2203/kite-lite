@@ -21,8 +21,17 @@ export default function PageShell({
         p: { xs: 2, md: 3 },
       }}
     >
-        <Typography variant="h5" sx={{ fontWeight: 700, color: "text.primary" }}>{title}</Typography>
-        {description && <Typography sx={{ mt: 1 }}>{description}</Typography>}
+        <Typography
+          variant="h5"
+          sx={{ fontWeight: 700, color: "text.primary", letterSpacing: "-0.02em" }}
+        >
+          {title}
+        </Typography>
+        {description && (
+          <Typography color="text.secondary" sx={{ mt: 0.75, maxWidth: 720 }}>
+            {description}
+          </Typography>
+        )}
         {children}
     </Box>
   );

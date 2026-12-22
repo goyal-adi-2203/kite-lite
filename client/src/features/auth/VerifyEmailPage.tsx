@@ -5,7 +5,10 @@ import { TextField } from "../../components/ui/TextField";
 
 export default function VerifyEmailPage() {
 	return (
-		<PageShell title="Verify Email">
+		<PageShell
+			title="Verify your email"
+			description="Enter the verification code sent to your email address."
+		>
 			<Stack spacing={2} sx={{ mt: 3, maxWidth: 400 }}>
 				<TextField
 					label="Verification OTP"

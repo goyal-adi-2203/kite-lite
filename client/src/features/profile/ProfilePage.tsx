@@ -1,5 +1,16 @@
 import { useState } from "react";
-import { Alert, Box, Stack, Typography } from "@mui/material";
+import {
+	Alert,
+	Box,
+	Card,
+	CardContent,
+	Divider,
+	Stack,
+	Typography,
+} from "@mui/material";
+import DevicesOutlinedIcon from "@mui/icons-material/DevicesOutlined";
+import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import PageShell from "../PageShell";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
@@ -44,37 +55,127 @@ export default function ProfilePage() {
 	}
 
 	return (
-		<PageShell title="Profile">
-			<Box sx={{ mt: 3 }}>
-				<Stack spacing={2} sx={{ alignItems: "flex-start" }}>
-					<Typography>Email: {user?.email ?? "Unavailable"}</Typography>
-					<Typography>Account status: {user?.status ?? "Unavailable"}</Typography>
-					<Typography>
-						Email verified: {user?.emailVerified ? "Yes" : "No"}
-					</Typography>
-					{errorMessage && (
-						<Alert severity="error" role="alert">
-							{errorMessage}
-						</Alert>
-					)}
-					<Button
-						variant="outlined"
-						loading={pendingAction === "logout"}
-						disabled={pendingAction !== null}
-						onClick={() => void handleLogout(false)}
+		<PageShell
+			title="Profile"
+			description="Manage your account details and active sessions."
+		>
+			<Stack spacing={2.5} sx={{ mt: 3, maxWidth: 760 }}>
+				<Card variant="outlined">
+					<CardContent
+						sx={{
+							p: { xs: 2, sm: 3 },
+							"&:last-child": { pb: { xs: 2, sm: 3 } },
+						}}
 					>
-						Log out
-					</Button>
-					<Button
-						variant="outlined"
-						color="error"
-						disabled={pendingAction !== null}
-						onClick={() => setLogoutAllDialogOpen(true)}
+						<Stack
+							direction={{ xs: "column", sm: "row" }}
+							spacing={2}
+							sx={{ alignItems: { xs: "flex-start", sm: "center" } }}
+						>
+							<Box
+								sx={{
+									display: "grid",
+									placeItems: "center",
+									width: 48,
+									height: 48,
+									borderRadius: 2,
+									color: "primary.main",
+									bgcolor: "action.hover",
+								}}
+							>
+								<AccountBalanceWalletOutlinedIcon />
+							</Box>
+							<Box sx={{ minWidth: 0, flex: 1 }}>
+								<Typography variant="overline" color="text.secondary">
+									ACCOUNT DETAILS
+								</Typography>
+								<Typography
+									variant="h6"
+									sx={{ fontWeight: 650, overflowWrap: "anywhere" }}
+								>
+									{user?.email ?? "Email unavailable"}
+								</Typography>
+							</Box>
+						</Stack>
+						<Divider sx={{ my: 2.5 }} />
+						<Box
+							sx={{
+								display: "grid",
+								gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+								gap: 2,
+							}}
+						>
+							<Box>
+								<Typography variant="body2" color="text.secondary">
+									Account status
+								</Typography>
+								<Typography sx={{ mt: 0.5, fontWeight: 600 }}>
+									{user?.status ?? "Unavailable"}
+								</Typography>
+							</Box>
+							<Box>
+								<Typography variant="body2" color="text.secondary">
+									Email verification
+								</Typography>
+								<Typography sx={{ mt: 0.5, fontWeight: 600 }}>
+									{user?.emailVerified ? "Verified" : "Not verified"}
+								</Typography>
+							</Box>
+						</Box>
+					</CardContent>
+				</Card>
+
+				<Card variant="outlined">
+					<CardContent
+						sx={{
+							p: { xs: 2, sm: 3 },
+							"&:last-child": { pb: { xs: 2, sm: 3 } },
+						}}
 					>
-						Log out all sessions
-					</Button>
-				</Stack>
-			</Box>
+						<Stack spacing={2}>
+							<Box>
+								<Typography variant="h6" sx={{ fontWeight: 650 }}>
+									Session security
+								</Typography>
+								<Typography
+									variant="body2"
+									color="text.secondary"
+									sx={{ mt: 0.5 }}
+								>
+									End this session or sign out on all devices.
+								</Typography>
+							</Box>
+							{errorMessage && (
+								<Alert severity="error" role="alert">
+									{errorMessage}
+								</Alert>
+							)}
+							<Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+								<Button
+									variant="outlined"
+									startIcon={<LogoutOutlinedIcon />}
+									loading={pendingAction === "logout"}
+									disabled={pendingAction !== null}
+									onClick={() => void handleLogout(false)}
+									sx={{ flex: 1 }}
+								>
+									Log out
+								</Button>
+								<Button
+									variant="outlined"
+									color="error"
+									startIcon={<DevicesOutlinedIcon />}
+									disabled={pendingAction !== null}
+									onClick={() => setLogoutAllDialogOpen(true)}
+									sx={{ flex: 1 }}
+								>
+									Log out all sessions
+								</Button>
+							</Stack>
+						</Stack>
+					</CardContent>
+				</Card>
+			</Stack>
 			<Dialog
 				open={logoutAllDialogOpen}
 				title="Log out all sessions?"
@@ -87,6 +188,7 @@ export default function ProfilePage() {
 					</Typography>
 					<Button
 						color="error"
+						startIcon={<DevicesOutlinedIcon />}
 						loading={pendingAction === "logout-all"}
 						disabled={pendingAction !== null}
 						onClick={() => void handleLogout(true)}
