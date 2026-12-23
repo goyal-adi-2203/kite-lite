@@ -52,7 +52,7 @@ func Signup(services *service.Services) http.HandlerFunc {
 				Status:        string(result.User.Status),
 				EmailVerified: result.User.EmailVerified,
 			},
-			AccountID: result.AccountID,
+			AccountExternalID: result.AccountExternalID,
 		})
 	}
 }

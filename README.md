@@ -92,7 +92,7 @@ Returns `201 Created`:
     "status": "ACTIVE",
     "email_verified": false
   },
-  "account_id": "..."
+  "account_external_id": "..."
 }
 ```
 
@@ -259,16 +259,17 @@ Invalid or expired reset codes return `400 Bad Request`.
 All account endpoints require the access cookie.
 
 - `GET /accounts` - list accounts owned by the authenticated user
-- `GET /accounts/{accountId}` - get an owned account
+- `GET /accounts/{externalId}` - get an owned account
 
-For example:
+Account external IDs are the public account reference used in URLs and the
+frontend. The database account ID is internal and is never returned. Every
+request still checks that the authenticated user owns the external ID.
 
 ```json
 {
   "data": {
     "accounts": [
       {
-        "id": 1,
         "external_id": "...",
         "currency": "INR",
         "available_balance": "100000",
@@ -280,11 +281,11 @@ For example:
 }
 ```
 
-`GET /accounts/{accountId}` returns a single account object in `data`.
+`GET /accounts/{externalId}` returns a single account object in `data`.
 
 ## Orders
 
-`POST /accounts/{accountId}/orders`
+`POST /accounts/{externalId}/orders`
 
 Requires the access cookie and account ownership. The API currently
 supports market BUY and SELL orders.
@@ -324,18 +325,19 @@ Returns `201 Created` with the created order and execution:
 
 ## Portfolio
 
-`GET /accounts/{accountId}/portfolio`
+`GET /accounts/{externalId}/portfolio`
 
 Requires the access cookie and account ownership. Returns `200 OK`
 with the account's available cash and positions:
 
 ```json
 {
-  "portfolio": {
-    "AccountID": 1,
-    "Currency": "INR",
-    "AvailableBalance": "100000",
-    "Positions": []
+  "data": {
+    "portfolio": {
+      "currency": "INR",
+      "available_balance": "100000",
+      "positions": []
+    }
   }
 }
 ```

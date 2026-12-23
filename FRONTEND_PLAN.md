@@ -88,7 +88,6 @@ type PublicUser = {
 }
 
 type Account = {
-  id: number
   externalId: string
   currency: string
   availableBalance: string
@@ -97,7 +96,6 @@ type Account = {
 }
 
 type Portfolio = {
-  accountId: number
   currency: string
   availableBalance: string
   positions: PortfolioPosition[]
@@ -137,9 +135,9 @@ type Portfolio = {
 | `/forgot-password`               | Request reset OTP              |
 | `/reset-password`                | Confirm password reset         |
 | `/dashboard`                     | Accounts and portfolio summary |
-| `/accounts/:accountId`           | Account details                |
-| `/accounts/:accountId/portfolio` | Portfolio and positions        |
-| `/accounts/:accountId/trade`     | Market order entry             |
+| `/accounts/:externalId`           | Account details                |
+| `/accounts/:externalId/portfolio` | Portfolio and positions        |
+| `/accounts/:externalId/trade`     | Market order entry             |
 | `/profile`                       | User profile                   |
 | `/verify-email`                  | Email verification             |
 
@@ -375,15 +373,15 @@ Create one typed API client that:
 | Verification confirm   | `POST /auth/email-verification/confirm` |
 | Current user           | `GET /me`                               |
 | Accounts               | `GET /accounts`                         |
-| Account                | `GET /accounts/{accountId}`             |
-| Portfolio              | `GET /accounts/{accountId}/portfolio`   |
-| Place order            | `POST /accounts/{accountId}/orders`     |
+| Account                | `GET /accounts/{externalId}`            |
+| Portfolio              | `GET /accounts/{externalId}/portfolio`  |
+| Place order            | `POST /accounts/{externalId}/orders`    |
 
 ## Response Shapes
 
 The backend has both direct and wrapped responses:
 
-- Sign-up: top-level `user` and `account_id`
+- Sign-up: top-level `user` and `account_external_id`
 - Sign-in: direct public user
 - Refresh: `data.user` and `data.expires_in`
 - `/me`: `data`
@@ -441,8 +439,8 @@ Use TanStack Query for server state:
 
 - Session: `/me`
 - Accounts: `/accounts`
-- Account: `/accounts/{accountId}`
-- Portfolio: `/accounts/{accountId}/portfolio`
+- Account: `/accounts/{externalId}`
+- Portfolio: `/accounts/{externalId}/portfolio`
 
 Use React state only for transient UI state such as forms, dialogs, selected
 account, and submission status. Refresh account and portfolio queries after a

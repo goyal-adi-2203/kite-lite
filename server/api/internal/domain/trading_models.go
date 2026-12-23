@@ -6,11 +6,9 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-
-
 type Account struct {
 	ID               uint64          `db:"id"`
-	UserID 			 uint64			 `db:"user_id"`
+	UserID           uint64          `db:"user_id"`
 	ExternalID       string          `db:"external_id"`
 	Currency         string          `db:"currency"`
 	AvailableBalance decimal.Decimal `db:"available_balance"`
@@ -32,7 +30,7 @@ type Instrument struct {
 
 type Order struct {
 	Id             uint64           `db:"id"`
-	AccountId      uint64           `db:"account_id"`
+	AccountId      uint64           `db:"account_id" json:"-"`
 	ClientOrderId  string           `db:"client_order_id"`
 	BrokerOrderId  *string          `db:"broker_order_id"`
 	InstrumentId   uint64           `db:"instrument_id"`

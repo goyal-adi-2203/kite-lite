@@ -8,8 +8,8 @@ type SignupInput struct {
 }
 
 type SignupResult struct {
-	User      *domain.User
-	AccountID string
+	User              *domain.User
+	AccountExternalID string
 }
 
 type SigninInput struct {
