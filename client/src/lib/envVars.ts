@@ -9,3 +9,8 @@ export const AUTH_SIGNIN_URL = "/auth/signin";
 export const AUTH_SIGNUP_URL = "/auth/signup";
 export const AUTH_LOGOUT_URL = "/auth/logout";
 export const AUTH_LOGOUT_ALL_URL = "/auth/logout-all";
+
+// ACCOUNT URLs
+export const ACCOUNTS_URL = "/accounts";
+
+// PORTFOLIO URLs
