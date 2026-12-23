@@ -119,6 +119,7 @@ export default function AppLayout() {
 					<Box
 						sx={{
 							flexGrow: 1,
+							minWidth: 0,
 							display: "flex",
 							alignItems: "center",
 							gap: 1,
@@ -132,6 +133,23 @@ export default function AppLayout() {
 							sx={{ width: 32, height: 32 }}
 						/>
 						<span>Kite Lite</span>
+					</Box>
+					<Box
+						sx={{
+							display: { xs: "block", md: "none" },
+							width: { xs: 136, sm: 180 },
+							flexShrink: 0,
+							mr: 1,
+						}}
+					>
+						<AccountSelector
+							accounts={accounts}
+							externalId={selectedExternalId}
+							loading={accountsQuery.isPending}
+							error={accountsQuery.error}
+							onRetry={() => void accountsQuery.refetch()}
+							onChange={handleAccountChange}
+						/>
 					</Box>
 					<Box sx={{ display: { xs: "none", md: "block" }, mr: 1 }}>
 						<AccountSelector
