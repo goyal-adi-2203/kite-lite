@@ -11,7 +11,6 @@
 ## Security
 
 - **Distributed Rate Limiting** — Move sign-in, sign-up, OTP, refresh, and password-reset limits to Redis or an edge service.
-- **CORS** — Restrict browser access to an explicit frontend origin.
 - **CSRF Protection** — Validate cookie-authenticated state-changing requests.
 - **Security Headers** — Add CSP, frame, MIME, referrer, permissions, and HSTS headers.
 - **Advanced Auditing** — Record structured security events for threat review and compliance.
