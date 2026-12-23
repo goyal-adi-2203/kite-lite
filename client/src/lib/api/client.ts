@@ -1,11 +1,12 @@
-import { API_BASE_URL } from "../envVars";
-
-type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
+import { API_BASE_URL, AUTH_REFRESH_URL } from "../envVars";
 
 type ApiRequestOptions = {
-	method?: HttpMethod;
+	method?: "GET" | "POST" | "PATCH" | "DELETE";
 	body?: unknown;
+	retryAuth?: boolean;
 };
+
+let refreshInFlight: Promise<void> | null = null;
 
 export class ApiError extends Error {
 	status: number;
@@ -16,31 +17,71 @@ export class ApiError extends Error {
 	}
 }
 
+async function requestOnce<T>(
+	path: string,
+	options: ApiRequestOptions,
+): Promise<T> {
+	const hasBody = options.body !== undefined;
+
+	const response = await fetch(`${API_BASE_URL}${path}`, {
+		method: options.method ?? "GET",
+		credentials: "include",
+		headers: hasBody
+			? { "Content-Type": "application/json" }
+			: undefined,
+		body: hasBody ? JSON.stringify(options.body) : undefined,
+	});
+
+	if (response.status === 204) return undefined as T;
+
+	const payload: unknown = await response.json();
+
+	if (!response.ok) {
+		const message =
+			typeof payload === "object" &&
+			payload !== null &&
+			"error" in payload &&
+			typeof payload.error === "string"
+				? payload.error
+				: "Request failed";
+
+		throw new ApiError(response.status, message);
+	}
+
+	return payload as T;
+}
+
+function refreshSessionOnce(): Promise<void> {
+	if (!refreshInFlight) {
+		refreshInFlight = requestOnce<unknown>(AUTH_REFRESH_URL, {
+			method: "POST",
+			retryAuth: false,
+		})
+			.then(() => undefined)
+			.finally(() => {
+				refreshInFlight = null;
+			});
+	}
+
+	return refreshInFlight;
+}
+
 export async function apiRequest<T>(
 	path: string,
 	options: ApiRequestOptions = {},
 ): Promise<T> {
-	const response = await fetch(`${API_BASE_URL}${path}`, {
-        method: options.method ?? "GET",
-        credentials: "include",
-        headers: options.body ? {"Content-Type" : "application/json"} : undefined, 
-        body: options.body ? JSON.stringify(options.body) : undefined,
-    });
+	try {
+		return await requestOnce<T>(path, options);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			options.retryAuth === false
+		) {
+			throw error;
+		}
 
-    if (!response.ok) {
-        let message = "Request failed";
-
-        try {
-            const data = await response.json();
-            message = typeof data?.error === "string" ? data.error : message;
-        } catch { /* empty */ }
-
-        throw new ApiError(response.status, message);
-    }
-
-    if (response.status === 204){
-        return undefined as T
-    }
-
-    return response.json() as Promise<T>;
+		await refreshSessionOnce();
+		return requestOnce<T>(path, { ...options, retryAuth: false });
+	}
 }

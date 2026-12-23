@@ -1,2 +1,16 @@
 // API BASE URL
-export const API_BASE_URL = import.meta.env.SERVER_BASE_URL ?? "http://localhost:8080"
+export const API_BASE_URL =
+	import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+
+// AUTH URLs
+export const AUTH_REFRESH_URL = "/auth/refresh";
+export const AUTH_PROFILE_URL = "/me";
+export const AUTH_SIGNIN_URL = "/auth/signin";
+export const AUTH_SIGNUP_URL = "/auth/signup";
+export const AUTH_LOGOUT_URL = "/auth/logout";
+export const AUTH_LOGOUT_ALL_URL = "/auth/logout-all";
+
+// ACCOUNT URLs
+export const ACCOUNTS_URL = "/accounts";
+
+// PORTFOLIO URLs

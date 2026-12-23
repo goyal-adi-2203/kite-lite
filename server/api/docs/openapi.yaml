@@ -86,7 +86,7 @@ components:
       properties:
         user:
           $ref: '#/components/schemas/PublicUser'
-        account_id:
+        account_external_id:
           type: string
     SigninResponse:
       type: object
@@ -118,38 +118,38 @@ components:
     PortfolioEnvelope:
       type: object
       properties:
-        portfolio:
+        data:
           type: object
           properties:
-            AccountID:
-              type: integer
-              format: uint64
-            Currency:
-              type: string
-            AvailableBalance:
-              type: string
-            Positions:
-              type: array
-              items:
-                type: object
-                properties:
-                  InstrumentID:
-                    type: integer
-                    format: uint64
-                  Exchange:
-                    type: string
-                  Symbol:
-                    type: string
-                  Name:
-                    type: string
-                    nullable: true
-                  Currency:
-                    type: string
-                  Quantity:
-                    type: string
-                  AverageCost:
-                    type: string
-                    nullable: true
+            portfolio:
+              type: object
+              properties:
+                currency:
+                  type: string
+                available_balance:
+                  type: string
+                positions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      instrument_id:
+                        type: integer
+                        format: uint64
+                      exchange:
+                        type: string
+                      symbol:
+                        type: string
+                      name:
+                        type: string
+                        nullable: true
+                      currency:
+                        type: string
+                      quantity:
+                        type: string
+                      average_cost:
+                        type: string
+                        nullable: true
     OrderEnvelope:
       type: object
       properties:
@@ -160,9 +160,6 @@ components:
     Account:
       type: object
       properties:
-        id:
-          type: integer
-          format: uint64
         external_id:
           type: string
         currency:
@@ -366,19 +363,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AccountsEnvelope'
-  /accounts/{accountId}:
+  /accounts/{externalId}:
     get:
       tags: [Accounts]
       summary: Get an owned account
       security:
         - AccessCookie: []
       parameters:
-        - name: accountId
+        - name: externalId
           in: path
           required: true
           schema:
-            type: integer
-            format: uint64
+            type: string
       responses:
         '200':
           description: Account details
@@ -386,21 +382,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AccountEnvelope'
-        '403':
-          description: Account access denied
-  /accounts/{accountId}/orders:
+        '404':
+          description: Account not found
+  /accounts/{externalId}/orders:
     post:
       tags: [Trading]
       summary: Place a simulated market buy or sell order
       security:
         - AccessCookie: []
       parameters:
-        - name: accountId
+        - name: externalId
           in: path
           required: true
           schema:
-            type: integer
-            format: uint64
+            type: string
       requestBody:
         required: true
         content:
@@ -418,21 +413,22 @@ paths:
           description: Invalid request
         '403':
           description: Account access denied
+        '404':
+          description: Account not found
         '409':
           description: Insufficient cash or position
-  /accounts/{accountId}/portfolio:
+  /accounts/{externalId}/portfolio:
     get:
       tags: [Portfolio]
       summary: Get account cash and open positions
       security:
         - AccessCookie: []
       parameters:
-        - name: accountId
+        - name: externalId
           in: path
           required: true
           schema:
-            type: integer
-            format: uint64
+            type: string
       responses:
         '200':
           description: Portfolio details
@@ -440,5 +436,5 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PortfolioEnvelope'
-        '403':
-          description: Account access denied
+        '404':
+          description: Account not found

@@ -1,9 +1,11 @@
 package account
 
 import (
+	"errors"
 	"net/http"
-	"strconv"
+	"strings"
 
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/http/models"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/mappers"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/middleware"
@@ -22,7 +24,7 @@ func List(services *service.Services) http.HandlerFunc {
 		accounts, err := services.AccountService.FindByUserID(r.Context(), userID)
 		if err != nil {
 			utils.WriteJSONError(w, http.StatusInternalServerError, "could not get accounts")
-			return 
+			return
 		}
 
 		utils.WriteJSON(w, http.StatusOK, models.AccountsResponse{
@@ -31,32 +33,34 @@ func List(services *service.Services) http.HandlerFunc {
 	}
 }
 
-
 func Get(services *service.Services) http.HandlerFunc {
-    return func(w http.ResponseWriter, r *http.Request) {
-        accountIDText := r.PathValue("accountId")
-		accountID, err := strconv.ParseUint(accountIDText, 10, 64)
-        if err != nil {
-            utils.WriteJSONError(w, http.StatusBadRequest, "invalid account_id")
-            return
-        }
+	return func(w http.ResponseWriter, r *http.Request) {
+		externalID := strings.TrimSpace(r.PathValue("externalId"))
+		if externalID == "" {
+			utils.WriteJSONError(w, http.StatusBadRequest, "external_id is required")
+			return
+		}
 
-        userID, ok := middleware.UserIDFromContext(r.Context())
-        if !ok {
-            utils.WriteJSONError(w, http.StatusUnauthorized, "authentication required")
-            return
-        }
+		userID, ok := middleware.UserIDFromContext(r.Context())
+		if !ok {
+			utils.WriteJSONError(w, http.StatusUnauthorized, "authentication required")
+			return
+		}
 
-        account, err := services.AccountService.FindOwnedAccount(
-            r.Context(),
-            accountID,
-            userID,
-        )
-        if err != nil {
-            utils.WriteJSONError(w, http.StatusForbidden, "account access denied")
-            return
-        }
+		account, err := services.AccountService.FindOwnedAccountByExternalID(
+			r.Context(),
+			externalID,
+			userID,
+		)
+		if errors.Is(err, domain.ErrAccountNotFound) {
+			utils.WriteJSONError(w, http.StatusNotFound, "account not found")
+			return
+		}
+		if err != nil {
+			utils.WriteJSONError(w, http.StatusInternalServerError, "could not get account")
+			return
+		}
 
-        utils.WriteJSON(w, http.StatusOK, mappers.MapAccount(account))
-    }
+		utils.WriteJSON(w, http.StatusOK, mappers.MapAccount(account))
+	}
 }

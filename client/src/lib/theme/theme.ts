@@ -36,5 +36,66 @@ export function createAppTheme(mode: PaletteMode) {
 		shape: {
 			borderRadius: 10,
 		},
+		components: {
+			MuiButton: {
+				defaultProps: {
+					disableElevation: true,
+				},
+				styleOverrides: {
+					root: {
+						borderRadius: 8,
+						fontWeight: 600,
+						minHeight: 40,
+						textTransform: "none",
+					},
+				},
+			},
+			MuiTextField: {
+				defaultProps: {
+					fullWidth: true,
+					variant: "outlined",
+				},
+			},
+			MuiOutlinedInput: {
+				styleOverrides: {
+					root: {
+						borderRadius: 8,
+					},
+				},
+			},
+			MuiPaper: {
+				styleOverrides: {
+					root: {
+						backgroundImage: "none",
+					},
+				},
+			},
+			MuiDialog: {
+				styleOverrides: {
+					paper: {
+						border: `1px solid ${mode === "light" ? "#e5e0da" : "#34373d"}`,
+						borderRadius: 12,
+					},
+				},
+			},
+			MuiTableCell: {
+				styleOverrides: {
+					root: {
+						borderBottomColor: mode === "light" ? "#e5e0da" : "#34373d",
+					},
+					head: {
+						backgroundColor: mode === "light" ? "#f0ece6" : "#25282e",
+						fontWeight: 600,
+					},
+				},
+			},
+			MuiAlert: {
+				styleOverrides: {
+					root: {
+						borderRadius: 10,
+					},
+				},
+			},
+		},
 	});
 }
