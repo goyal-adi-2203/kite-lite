@@ -1,33 +1,35 @@
 version: '3'
 
 tasks:
+# client tasks
   client:
-    desc: Run the client server
+    desc: Run the client react app
     dir: ./client
     cmds:
       - npm run dev
-  dev-air:
+# server tasks
+  server-air:
     desc: Run the server with live reload
     dir: ./server/api/cmd/api
     cmds:
       - air 
-  dev:
+  server:
     desc: Run the server 
     cmds:
       - go run ./server/api/cmd/api
   migrate:
-    desc: Run the migrations
+    desc: Run the mysql database migrations
     cmds:
       - go run ./server/api/cmd/migrate
   seed:
-    desc: Run the seed
+    desc: Run the seed for static dummy data
     cmds:
       - go run ./server/api/cmd/seed
-  build:
-    desc: Compile binary
+  build-server:
+    desc: Compile go binary for server
     cmds:
       - go build -o bin/app ./cmd/server
-  test:
-    desc: Run all tests
+  test-server:
+    desc: Run all server side tests
     cmds:
       - go test -v ./...
