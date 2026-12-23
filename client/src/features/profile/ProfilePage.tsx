@@ -15,20 +15,8 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import PageShell from "../PageShell";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
-import { ApiError } from "../../lib/api/client";
+import { getLogoutErrorMessage } from "../../lib/api/error";
 import { useAuth } from "../../lib/auth/useAuth";
-
-function getLogoutErrorMessage(error: unknown): string {
-	if (error instanceof ApiError && error.status === 401) {
-		return "Your session could not be verified. Try signing in again.";
-	}
-
-	if (error instanceof ApiError && error.status >= 500) {
-		return "The service couldn't end your session. Try again shortly.";
-	}
-
-	return "Couldn't end your session. Check your connection and try again.";
-}
 
 export default function ProfilePage() {
 	const { user, logout, logoutAll } = useAuth();
