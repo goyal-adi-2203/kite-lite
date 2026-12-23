@@ -1,13 +1,13 @@
 package portfolio
 
 import (
-	"encoding/json"
 	"errors"
 	nethttp "net/http"
-	"strconv"
+	"strings"
 
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
 	httpmodels "github.com/goyal-adi-2203/kite-lite/server/api/internal/http/models"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/mappers"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/middleware"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/utils"
@@ -15,10 +15,9 @@ import (
 
 func GetPortfolio(services *service.Services) nethttp.HandlerFunc {
 	return func(w nethttp.ResponseWriter, r *nethttp.Request) {
-		accountIDText := r.PathValue("accountId")
-		accountID, err := strconv.ParseUint(accountIDText, 10, 64)
-		if err != nil || accountID == 0 {
-			utils.WriteJSONError(w, nethttp.StatusBadRequest, "invalid account_id")
+		externalID := strings.TrimSpace(r.PathValue("externalId"))
+		if externalID == "" {
+			utils.WriteJSONError(w, nethttp.StatusBadRequest, "external_id is required")
 			return
 		}
 
@@ -28,17 +27,21 @@ func GetPortfolio(services *service.Services) nethttp.HandlerFunc {
 			return
 		}
 
-		_, err = services.AccountService.FindOwnedAccount(r.Context(), accountID, userID)
+		account, err := services.AccountService.FindOwnedAccountByExternalID(
+			r.Context(),
+			externalID,
+			userID,
+		)
 		if err != nil {
 			if errors.Is(err, domain.ErrAccountNotFound) {
-				utils.WriteJSONError(w, nethttp.StatusForbidden, "account access denied")
+				utils.WriteJSONError(w, nethttp.StatusNotFound, "account not found")
 				return
 			}
 			utils.WriteJSONError(w, nethttp.StatusInternalServerError, "could not verify account")
 			return
 		}
 
-		portfolio, err := services.PortfolioService.GetPortfolio(r.Context(), accountID)
+		portfolio, err := services.PortfolioService.GetPortfolio(r.Context(), account.ID)
 		if err != nil {
 			if errors.Is(err, domain.ErrAccountNotFound) {
 				utils.WriteJSONError(w, nethttp.StatusNotFound, "account not found")
@@ -49,7 +52,8 @@ func GetPortfolio(services *service.Services) nethttp.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(nethttp.StatusOK)
-		_ = json.NewEncoder(w).Encode(httpmodels.PortfolioResponse{Portfolio: portfolio})
+		utils.WriteJSON(w, nethttp.StatusOK, httpmodels.PortfolioResponse{
+			Portfolio: mappers.MapPortfolio(portfolio),
+		})
 	}
 }

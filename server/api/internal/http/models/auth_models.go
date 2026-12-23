@@ -6,8 +6,8 @@ type SignupRequest struct {
 }
 
 type SignupResponse struct {
-	User      PublicUser `json:"user"`
-	AccountID string     `json:"account_id"`
+	User              PublicUser `json:"user"`
+	AccountExternalID string     `json:"account_external_id"`
 }
 
 type PublicUser struct {

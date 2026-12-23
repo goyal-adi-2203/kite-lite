@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	nethttp "net/http"
-	"strconv"
 	"strings"
 
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
@@ -56,10 +55,9 @@ func DecodeMarketOrderRequest(r *nethttp.Request) (httpmodels.OrderRequest, deci
 
 func PlaceMarketOrder(services *service.Services) nethttp.HandlerFunc {
 	return func(w nethttp.ResponseWriter, r *nethttp.Request) {
-		accountIDText := r.PathValue("accountId")
-		accountID, err := strconv.ParseUint(accountIDText, 10, 64)
-		if err != nil || accountID == 0 {
-			utils.WriteJSONError(w, nethttp.StatusBadRequest, "invalid account_id")
+		externalID := strings.TrimSpace(r.PathValue("externalId"))
+		if externalID == "" {
+			utils.WriteJSONError(w, nethttp.StatusBadRequest, "external_id is required")
 			return
 		}
 
@@ -69,9 +67,9 @@ func PlaceMarketOrder(services *service.Services) nethttp.HandlerFunc {
 			return
 		}
 
-		account, err := services.AccountService.FindOwnedAccount(
+		account, err := services.AccountService.FindOwnedAccountByExternalID(
 			r.Context(),
-			accountID,
+			externalID,
 			userID,
 		)
 		if err != nil {
@@ -93,7 +91,7 @@ func PlaceMarketOrder(services *service.Services) nethttp.HandlerFunc {
 		var order *domain.Order
 		var execution *domain.Execution
 		order, execution, err = services.TradingService.PlaceMarketOrder(r.Context(), trade.PlaceMarketOrderInput{
-			AccountID: accountID, Account: account, InstrumentID: request.InstrumentID,
+			AccountID: account.ID, Account: account, InstrumentID: request.InstrumentID,
 			ClientOrderID: request.ClientOrderID, Side: strings.ToUpper(strings.TrimSpace(request.Side)),
 			Quantity: quantity, ExecutionPrice: simulatedExecutionPrice,
 		})
