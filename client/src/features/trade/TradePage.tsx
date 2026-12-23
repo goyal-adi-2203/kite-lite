@@ -6,12 +6,12 @@ import { Button } from "../../components/ui/Button";
 import { TextField } from "../../components/ui/TextField";
 
 export default function TradePage() {
-	const { accountId } = useParams();
+	const { externalId } = useParams();
 	const [side, setSide] = useState<"BUY" | "SELL">("BUY");
 	return (
 		<PageShell title="Trade">
 			<Stack spacing={2} sx={{ mt: 3, maxWidth: 480 }}>
-				<Typography>Account ID: {accountId}</Typography>
+				<Typography>Account: {externalId}</Typography>
 				<ButtonGroup fullWidth>
 					<Button
 						variant={side === "BUY" ? "contained" : "outlined"}

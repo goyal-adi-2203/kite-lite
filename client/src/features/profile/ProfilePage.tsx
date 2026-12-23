@@ -8,6 +8,7 @@ import {
 	Stack,
 	Typography,
 } from "@mui/material";
+import { Navigate, useParams } from "react-router-dom";
 import DevicesOutlinedIcon from "@mui/icons-material/DevicesOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
@@ -31,6 +32,7 @@ function getLogoutErrorMessage(error: unknown): string {
 
 export default function ProfilePage() {
 	const { user, logout, logoutAll } = useAuth();
+	const { userId: routeUserId } = useParams();
 	const [pendingAction, setPendingAction] = useState<
 		"logout" | "logout-all" | null
 	>(null);
@@ -52,6 +54,15 @@ export default function ProfilePage() {
 		} finally {
 			setPendingAction(null);
 		}
+	}
+
+	if (
+		user &&
+		Number.isSafeInteger(user.id) &&
+		user.id > 0 &&
+		routeUserId !== String(user.id)
+	) {
+		return <Navigate to={`/profile/${user.id}`} replace />;
 	}
 
 	return (
@@ -87,7 +98,7 @@ export default function ProfilePage() {
 							</Box>
 							<Box sx={{ minWidth: 0, flex: 1 }}>
 								<Typography variant="overline" color="text.secondary">
-									ACCOUNT DETAILS
+									USER DETAILS
 								</Typography>
 								<Typography
 									variant="h6"
@@ -107,7 +118,7 @@ export default function ProfilePage() {
 						>
 							<Box>
 								<Typography variant="body2" color="text.secondary">
-									Account status
+									User Status
 								</Typography>
 								<Typography sx={{ mt: 0.5, fontWeight: 600 }}>
 									{user?.status ?? "Unavailable"}
@@ -115,7 +126,7 @@ export default function ProfilePage() {
 							</Box>
 							<Box>
 								<Typography variant="body2" color="text.secondary">
-									Email verification
+									Email Verification
 								</Typography>
 								<Typography sx={{ mt: 0.5, fontWeight: 600 }}>
 									{user?.emailVerified ? "Verified" : "Not verified"}

@@ -33,16 +33,17 @@ export default function AppRoutes() {
 			<Route element={<RequireAuth />}>
 				<Route element={<AppLayout />}>
 					<Route path="/dashboard" element={<DashboardPage />} />
-					<Route path="/accounts/:accountId" element={<AccountPage />} />
+					<Route path="/accounts/:externalId" element={<AccountPage />} />
 					<Route
-						path="/accounts/:accountId/portfolio"
+						path="/accounts/:externalId/portfolio"
 						element={<PortfolioPage />}
 					/>
 					<Route
-						path="/accounts/:accountId/trade"
+						path="/accounts/:externalId/trade"
 						element={<TradePage />}
 					/>
 					<Route path="/profile" element={<ProfilePage />} />
+					<Route path="/profile/:userId" element={<ProfilePage />} />
 				</Route>
 			</Route>
 

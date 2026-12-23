@@ -17,7 +17,7 @@ export type AuthContextValue = {
 	signIn: (input: Credentials) => Promise<PublicUser>;
 	signUp: (
 		input: Credentials,
-	) => Promise<{ user: PublicUser; accountId: string }>;
+	) => Promise<{ user: PublicUser; accountExternalId: string }>;
 	logout: () => Promise<void>;
 	logoutAll: () => Promise<void>;
 	retryBootstrap: () => Promise<void>;
