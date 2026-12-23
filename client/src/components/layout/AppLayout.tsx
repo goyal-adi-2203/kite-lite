@@ -1,8 +1,14 @@
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+	NavLink,
+	Outlet,
+	useLocation,
+	useMatch,
+	useNavigate,
+} from "react-router-dom";
 import AccountSelector from "../account/AccountSelector";
 import { useState } from "react";
 import { getNavigationItems } from "./navigation";
-import { AccountIdProvider } from "../../lib/context/accountIdContext";
+import { AccountExternalIdProvider } from "../../lib/context/accountExternalIdContext";
 import {
 	AppBar,
 	IconButton,
@@ -15,20 +21,41 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import MenuIcon from "@mui/icons-material/Menu";
 import ThemeToggle from "../ui/ThemeToggle";
+import { useAccountsQuery } from "../../features/account/queries";
+import { useAuth } from "../../lib/auth/useAuth";
 
 export default function AppLayout() {
-	const [selectedAccountId, setSelectedAccountId] = useState("1");
+	const accountsQuery = useAccountsQuery();
+	const { user } = useAuth();
+	const accountRoute = useMatch("/accounts/:externalId/*");
+	const [rememberedExternalId, setRememberedExternalId] = useState<
+		string | null
+	>(null);
+
 	const [sidebarExpanded, setSidebarExpanded] = useState(true);
-	const navigationItems = getNavigationItems(selectedAccountId);
+
+	const accounts = accountsQuery.data ?? [];
+	const routeExternalId = accountRoute?.params.externalId ?? null;
+	const rememberedAccount = accounts.find(
+		(account) => account.externalId === rememberedExternalId,
+	);
+
+	const selectedExternalId =
+		routeExternalId ??
+		(rememberedAccount ? rememberedAccount.externalId : null) ??
+		(accounts[0]?.externalId ?? null);
+	const navigationItems = getNavigationItems(selectedExternalId, user?.id ?? null);
+
 	const navigate = useNavigate();
 	const location = useLocation();
 
-	function handleAccountChange(accountId: string) {
-		setSelectedAccountId(accountId);
-		if (location.pathname.includes("/accounts/")) {
-			const sections = location.pathname.split("/");
-			sections[2] = accountId;
-			navigate(sections.join("/"));
+	function handleAccountChange(nextExternalId: string) {
+		setRememberedExternalId(nextExternalId);
+
+		if (accountRoute) {
+			const segments = location.pathname.split("/");
+			segments[2] = nextExternalId;
+			navigate(segments.join("/"), { replace: true });
 		}
 	}
 
@@ -108,7 +135,11 @@ export default function AppLayout() {
 					</Box>
 					<Box sx={{ display: { xs: "none", md: "block" }, mr: 1 }}>
 						<AccountSelector
-							accountId={selectedAccountId}
+							accounts={accounts}
+							externalId={selectedExternalId}
+							loading={accountsQuery.isPending}
+							error={accountsQuery.error}
+							onRetry={() => void accountsQuery.refetch()}
 							onChange={handleAccountChange}
 						/>
 					</Box>
@@ -139,7 +170,7 @@ export default function AppLayout() {
 							sidebarExpanded ? "space-y-1 p-3" : "space-y-1 p-2"
 						}
 					>
-						{navigationItems.map((v) => {
+						{navigationItems?.map((v) => {
 							return (
 								<NavLink
 									key={v.path}
@@ -179,9 +210,9 @@ export default function AppLayout() {
 				</Drawer>
 
 				<main className="min-w-0 flex-1 pb-16 md:pb-0">
-					<AccountIdProvider accountId={selectedAccountId}>
+					<AccountExternalIdProvider externalId={selectedExternalId}>
 						<Outlet />
-					</AccountIdProvider>
+					</AccountExternalIdProvider>
 				</main>
 			</div>
 
@@ -198,7 +229,7 @@ export default function AppLayout() {
 					zIndex: 1200,
 				}}
 			>
-				{navigationItems.map((item) => (
+				{navigationItems?.map((item) => (
 					<BottomNavigationAction
 						key={item.path}
 						label={item.label}

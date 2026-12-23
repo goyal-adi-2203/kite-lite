@@ -8,6 +8,7 @@ import {
 import { apiRequest } from "./client";
 import {
 	normalizeUser,
+	type ApiResponse,
 	type PublicUser,
 	type PublicUserDto,
 	type SignupResponse,
@@ -19,8 +20,8 @@ export type Credentials = {
 };
 
 export async function getMe(): Promise<PublicUser> {
-	const dto = await apiRequest<PublicUserDto>(AUTH_PROFILE_URL);
-	return normalizeUser(dto);
+	const response = await apiRequest<ApiResponse<PublicUserDto>>(AUTH_PROFILE_URL);
+	return normalizeUser(response.data);
 }
 
 export async function signIn(input: Credentials): Promise<PublicUser> {
@@ -34,7 +35,7 @@ export async function signIn(input: Credentials): Promise<PublicUser> {
 
 export async function signUp(
 	input: Credentials,
-): Promise<{ user: PublicUser; accountId: string }> {
+): Promise<{ user: PublicUser; accountExternalId: string }> {
 	const response = await apiRequest<SignupResponse>(AUTH_SIGNUP_URL, {
 		method: "POST",
 		body: input,
@@ -43,7 +44,7 @@ export async function signUp(
 
 	return {
 		user: normalizeUser(response.user),
-		accountId: response.account_id,
+		accountExternalId: response.account_external_id,
 	};
 }
 
