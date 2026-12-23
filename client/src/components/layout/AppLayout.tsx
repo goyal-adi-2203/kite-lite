@@ -23,6 +23,7 @@ import {
 	Snackbar,
 	Tooltip,
 } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import CloseIcon from "@mui/icons-material/Close";
 import MenuIcon from "@mui/icons-material/Menu";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
@@ -32,6 +33,7 @@ import { useAuth } from "../../lib/auth/useAuth";
 import { getLogoutErrorMessage } from "../../lib/api/error";
 
 export default function AppLayout() {
+	const theme = useTheme();
 	const accountsQuery = useAccountsQuery();
 	const { user, logout } = useAuth();
 	const accountRoute = useMatch("/accounts/:externalId/*");
@@ -57,6 +59,9 @@ export default function AppLayout() {
 
 	const navigate = useNavigate();
 	const location = useLocation();
+	const activeNavigationPath = navigationItems.find(
+		(item) => item.path === location.pathname,
+	)?.path;
 
 	function handleAccountChange(nextExternalId: string) {
 		setRememberedExternalId(nextExternalId);
@@ -234,13 +239,18 @@ export default function AppLayout() {
 										}
 										style={({ isActive }) => ({
 											backgroundColor: isActive
-												? "var(--mui-palette-action-selected)"
+												? alpha(theme.palette.primary.main, 0.16)
 												: "transparent",
 											color: isActive
-												? "var(--mui-palette-primary-main)"
+												? theme.palette.primary.main
 												: "inherit",
 											textDecoration: "none",
-											fontWeight: isActive ? 600 : 400,
+											fontWeight: isActive ? 700 : 400,
+											boxShadow: isActive
+												? `inset 3px 0 0 ${theme.palette.primary.main}`
+												: "none",
+											transition:
+												"background-color 160ms ease, color 160ms ease, box-shadow 160ms ease",
 										})}
 									>
 										<span
@@ -304,6 +314,7 @@ export default function AppLayout() {
 
 			<BottomNavigation
 				showLabels
+				value={activeNavigationPath ?? null}
 				sx={{
 					display: { xs: "flex", md: "none" },
 					position: "fixed",
@@ -319,6 +330,7 @@ export default function AppLayout() {
 					<BottomNavigationAction
 						key={item.path}
 						label={item.label}
+						value={item.path}
 						icon={
 							<span
 								className="material-symbols-outlined"

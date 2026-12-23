@@ -119,10 +119,11 @@ export default function PortfolioPage() {
 						columns={[
 							{ key: "symbol", header: "Symbol" },
 							{ key: "exchange", header: "Exchange" },
-							{ key: "quantity", header: "Quantity" },
+							{ key: "quantity", header: "Quantity", align: "right" },
 							{
 								key: "averageCost",
 								header: "Average cost",
+								align: "right",
 								render: (position) =>
 									position.averageCost
 										? `${position.averageCost} ${position.currency}`
