@@ -3,16 +3,11 @@ package models
 import (
 	"encoding/json"
 	"testing"
-
-	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
 )
 
 func TestOrderResponseOmitsInternalAccountID(t *testing.T) {
 	encoded, err := json.Marshal(OrderResponse{
-		Order: &domain.Order{
-			Id:        7,
-			AccountId: 42,
-		},
+		Order: OrderDTO{},
 	})
 	if err != nil {
 		t.Fatal(err)
