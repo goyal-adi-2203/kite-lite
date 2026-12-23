@@ -4,6 +4,7 @@ import {
 	Box,
 	Card,
 	CardContent,
+	Chip,
 	Divider,
 	Stack,
 	Typography,
@@ -108,17 +109,25 @@ export default function ProfilePage() {
 								<Typography variant="body2" color="text.secondary">
 									User Status
 								</Typography>
-								<Typography sx={{ mt: 0.5, fontWeight: 600 }}>
-									{user?.status ?? "Unavailable"}
-								</Typography>
+								<Chip
+									label={user?.status ?? "Unavailable"}
+									color={user?.status === "ACTIVE" ? "success" : "error"}
+									variant="outlined"
+									size="small"
+									sx={{ mt: 0.75 }}
+								/>
 							</Box>
 							<Box>
 								<Typography variant="body2" color="text.secondary">
 									Email Verification
 								</Typography>
-								<Typography sx={{ mt: 0.5, fontWeight: 600 }}>
-									{user?.emailVerified ? "Verified" : "Not verified"}
-								</Typography>
+								<Chip
+									label={user?.emailVerified ? "Verified" : "Not verified"}
+									color={user?.emailVerified ? "success" : "error"}
+									variant="outlined"
+									size="small"
+									sx={{ mt: 0.75 }}
+								/>
 							</Box>
 						</Box>
 					</CardContent>

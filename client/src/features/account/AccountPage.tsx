@@ -79,7 +79,7 @@ export default function AccountPage() {
 						</Stack>
 						<Chip
 							label={account.status}
-							color={account.status === "ACTIVE" ? "success" : "default"}
+							color={account.status === "ACTIVE" ? "success" : "error"}
 							variant="outlined"
 							size="small"
 						/>

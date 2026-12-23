@@ -6,7 +6,10 @@ import { Alert } from "@mui/material";
 export default function TradePage() {
 	const { externalId } = useParams();
 	return (
-		<PageShell title="Trade">
+		<PageShell
+			title="Trade"
+			description="Place simulated market orders in your selected account."
+		>
 			{externalId ? (
 				<MarketOrderForm externalId={externalId} />
 			) : (
