@@ -27,13 +27,15 @@ export default function AppRoutes() {
 					element={<ForgotPasswordPage />}
 				/>
 				<Route path="/reset-password" element={<ResetPasswordPage />} />
-				<Route path="/verify-email" element={<VerifyEmailPage />} />
 			</Route>
 
 			<Route element={<RequireAuth />}>
 				<Route element={<AppLayout />}>
 					<Route path="/dashboard" element={<DashboardPage />} />
-					<Route path="/accounts/:externalId" element={<AccountPage />} />
+					<Route
+						path="/accounts/:externalId"
+						element={<AccountPage />}
+					/>
 					<Route
 						path="/accounts/:externalId/portfolio"
 						element={<PortfolioPage />}
@@ -44,6 +46,7 @@ export default function AppRoutes() {
 					/>
 					<Route path="/profile" element={<ProfilePage />} />
 					<Route path="/profile/:userId" element={<ProfilePage />} />
+					<Route path="/verify-email" element={<VerifyEmailPage />} />
 				</Route>
 			</Route>
 

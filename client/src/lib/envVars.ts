@@ -10,6 +10,11 @@ export const AUTH_SIGNUP_URL = "/auth/signup";
 export const AUTH_LOGOUT_URL = "/auth/logout";
 export const AUTH_LOGOUT_ALL_URL = "/auth/logout-all";
 
+export const AUTH_PASSWORD_RESET_REQUEST_URL = "/auth/password-reset/request";
+export const AUTH_PASSWORD_RESET_CONFIRM_URL = "/auth/password-reset/confirm";
+export const AUTH_EMAIL_VERIFICATION_REQUEST_URL = "/auth/email-verification/request";
+export const AUTH_EMAIL_VERIFICATION_CONFIRM_URL = "/auth/email-verification/confirm";
+
 // ACCOUNT URLs
 export const ACCOUNTS_URL = "/accounts";
 
