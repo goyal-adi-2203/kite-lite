@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/http/models"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/auth"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/utils"
@@ -34,6 +35,11 @@ func Signin(services *service.Services) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		SetSessionCookies(w, result)
-		_ = json.NewEncoder(w).Encode(result.User)
+		_ = json.NewEncoder(w).Encode(models.PublicUser{
+			ID:            result.User.ID,
+			Email:         result.User.Email,
+			Status:        string(result.User.Status),
+			EmailVerified: result.User.EmailVerified,
+		})
 	}
 }
