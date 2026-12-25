@@ -19,6 +19,9 @@ import { Dialog } from "../../components/ui/Dialog";
 import { getLogoutErrorMessage } from "../../lib/api/error";
 import { useAuth } from "../../lib/auth/useAuth";
 
+import { Link as RouterLink } from "react-router-dom";
+import { Link as MuiLink } from "@mui/material";
+
 export default function ProfilePage() {
 	const { user, logout, logoutAll } = useAuth();
 	const { userId: routeUserId } = useParams();
@@ -70,7 +73,9 @@ export default function ProfilePage() {
 						<Stack
 							direction={{ xs: "column", sm: "row" }}
 							spacing={2}
-							sx={{ alignItems: { xs: "flex-start", sm: "center" } }}
+							sx={{
+								alignItems: { xs: "flex-start", sm: "center" },
+							}}
 						>
 							<Box
 								sx={{
@@ -86,12 +91,18 @@ export default function ProfilePage() {
 								<AccountBalanceWalletOutlinedIcon />
 							</Box>
 							<Box sx={{ minWidth: 0, flex: 1 }}>
-								<Typography variant="overline" color="text.secondary">
+								<Typography
+									variant="overline"
+									color="text.secondary"
+								>
 									USER DETAILS
 								</Typography>
 								<Typography
 									variant="h6"
-									sx={{ fontWeight: 650, overflowWrap: "anywhere" }}
+									sx={{
+										fontWeight: 650,
+										overflowWrap: "anywhere",
+									}}
 								>
 									{user?.email ?? "Email unavailable"}
 								</Typography>
@@ -101,33 +112,62 @@ export default function ProfilePage() {
 						<Box
 							sx={{
 								display: "grid",
-								gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+								gridTemplateColumns: {
+									xs: "1fr",
+									sm: "1fr 1fr",
+								},
 								gap: 2,
 							}}
 						>
 							<Box>
-								<Typography variant="body2" color="text.secondary">
+								<Typography
+									variant="body2"
+									color="text.secondary"
+								>
 									User Status
 								</Typography>
 								<Chip
 									label={user?.status ?? "Unavailable"}
-									color={user?.status === "ACTIVE" ? "success" : "error"}
+									color={
+										user?.status === "ACTIVE"
+											? "success"
+											: "error"
+									}
 									variant="outlined"
 									size="small"
 									sx={{ mt: 0.75 }}
 								/>
 							</Box>
 							<Box>
-								<Typography variant="body2" color="text.secondary">
+								<Typography
+									variant="body2"
+									color="text.secondary"
+								>
 									Email Verification
 								</Typography>
 								<Chip
-									label={user?.emailVerified ? "Verified" : "Not verified"}
-									color={user?.emailVerified ? "success" : "error"}
+									label={
+										user?.emailVerified
+											? "Verified"
+											: "Not verified"
+									}
+									color={
+										user?.emailVerified
+											? "success"
+											: "error"
+									}
 									variant="outlined"
 									size="small"
 									sx={{ mt: 0.75 }}
 								/>
+								{user && !user.emailVerified && (
+									<MuiLink
+										component={RouterLink}
+										to="/verify-email"
+									>
+										Verify your email
+									</MuiLink>
+								)}
 							</Box>
 						</Box>
 					</CardContent>
@@ -142,7 +182,10 @@ export default function ProfilePage() {
 					>
 						<Stack spacing={2}>
 							<Box>
-								<Typography variant="h6" sx={{ fontWeight: 650 }}>
+								<Typography
+									variant="h6"
+									sx={{ fontWeight: 650 }}
+								>
 									Session security
 								</Typography>
 								<Typography
@@ -158,7 +201,10 @@ export default function ProfilePage() {
 									{errorMessage}
 								</Alert>
 							)}
-							<Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+							<Stack
+								direction={{ xs: "column", sm: "row" }}
+								spacing={1.5}
+							>
 								<Button
 									variant="outlined"
 									startIcon={<LogoutOutlinedIcon />}
@@ -191,8 +237,8 @@ export default function ProfilePage() {
 			>
 				<Stack spacing={2}>
 					<Typography>
-						This will end all active sessions for your account, including
-						this one.
+						This will end all active sessions for your account,
+						including this one.
 					</Typography>
 					<Button
 						color="error"
