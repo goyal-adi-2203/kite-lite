@@ -9,7 +9,7 @@ import {
 	Stack,
 	Typography,
 } from "@mui/material";
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import DevicesOutlinedIcon from "@mui/icons-material/DevicesOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
@@ -19,10 +19,8 @@ import { Dialog } from "../../components/ui/Dialog";
 import { getLogoutErrorMessage } from "../../lib/api/error";
 import { useAuth } from "../../lib/auth/useAuth";
 
-import { Link as RouterLink } from "react-router-dom";
-import { Link as MuiLink } from "@mui/material";
-
 export default function ProfilePage() {
+	const navigate = useNavigate();
 	const { user, logout, logoutAll } = useAuth();
 	const { userId: routeUserId } = useParams();
 	const [pendingAction, setPendingAction] = useState<
@@ -63,6 +61,48 @@ export default function ProfilePage() {
 			description="Manage your account details and active sessions."
 		>
 			<Stack spacing={2.5} sx={{ mt: 3, maxWidth: 760 }}>
+				{user && !user.emailVerified && (
+					<Alert
+						severity="warning"
+						icon={false}
+						action={
+							<Button
+								onClick={() => navigate("/verify-email")}
+								variant="outlined"
+								color="warning"
+								size="small"
+							>
+								Verify email
+							</Button>
+						}
+						sx={{
+							width: "100%",
+							alignItems: "center",
+							flexWrap: { xs: "wrap", sm: "nowrap" },
+							"& .MuiAlert-message": {
+								minWidth: 0,
+							},
+							"& .MuiAlert-action": {
+								alignItems: "center",
+								flexBasis: { xs: "100%", sm: "auto" },
+								justifyContent: "flex-end",
+								marginLeft: { xs: 0, sm: "auto" },
+								marginRight: 0,
+								padding: { xs: 0, sm: "4px 0 0 16px" },
+							},
+						}}
+					>
+						<Typography
+							variant="subtitle2"
+							sx={{ fontWeight: 650 }}
+						>
+							Verify your email
+						</Typography>
+						<Typography variant="body2">
+							Confirm your address to complete account setup.
+						</Typography>
+					</Alert>
+				)}
 				<Card variant="outlined">
 					<CardContent
 						sx={{
@@ -160,14 +200,6 @@ export default function ProfilePage() {
 									size="small"
 									sx={{ mt: 0.75 }}
 								/>
-								{user && !user.emailVerified && (
-									<MuiLink
-										component={RouterLink}
-										to="/verify-email"
-									>
-										Verify your email
-									</MuiLink>
-								)}
 							</Box>
 						</Box>
 					</CardContent>
