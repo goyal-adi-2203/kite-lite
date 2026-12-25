@@ -2,7 +2,17 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Alert, Stack, Typography } from "@mui/material";
+import {
+	Alert,
+	Box,
+	Card,
+	CardContent,
+	Stack,
+	Typography,
+} from "@mui/material";
+import MarkEmailReadOutlinedIcon from "@mui/icons-material/MarkEmailReadOutlined";
+import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import PageShell from "../PageShell";
 import { Button } from "../../components/ui/Button";
 import { TextField } from "../../components/ui/TextField";
@@ -88,71 +98,160 @@ export default function VerifyEmailPage() {
 
 	if (user?.emailVerified) {
 		return (
-			<PageShell title="Verify your email">
-				<Alert severity="success" role="status">
-					Your email is already verified.
-				</Alert>
+			<PageShell
+				title="Verify your email"
+				description="Your account is ready."
+			>
+				<Card variant="outlined" sx={{ mt: 3, maxWidth: 560 }}>
+					<CardContent sx={{ p: { xs: 3, sm: 4 } }}>
+						<Stack
+							spacing={2}
+							sx={{ alignItems: "center", textAlign: "center" }}
+						>
+							<Box
+								aria-hidden="true"
+								sx={{
+									display: "grid",
+									placeItems: "center",
+									width: 104,
+									height: 104,
+									borderRadius: "50%",
+									color: "success.main",
+									bgcolor: "action.hover",
+									border: 1,
+									borderColor: "divider",
+								}}
+							>
+								<VerifiedOutlinedIcon sx={{ fontSize: 60 }} />
+							</Box>
+							<Typography variant="h6" sx={{ fontWeight: 700 }}>
+								Email verified
+							</Typography>
+							<Typography color="text.secondary">
+								Your email address is confirmed and your account is ready.
+							</Typography>
+							<Alert severity="success" role="status" sx={{ width: "100%" }}>
+								You’re all set.
+							</Alert>
+						</Stack>
+					</CardContent>
+				</Card>
 			</PageShell>
 		);
 	}
 
 	return (
 		<PageShell
-			title="Verify your email"
-			description="Request a code, then enter it to verify your signed-in account."
+			title="Email verification"
+			description="Confirm your email address to complete your account setup."
 		>
-			<Stack spacing={2} sx={{ mt: 3, maxWidth: 400 }}>
-				<Typography>
-					A verification code will be sent to{" "}
-					{user?.email ?? "your email"}.
-				</Typography>
+			<Card variant="outlined" sx={{ mt: 3, maxWidth: 560 }}>
+				<CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+					<Stack spacing={2.5} sx={{ alignItems: "center" }}>
+						<Box
+							aria-hidden="true"
+							sx={{
+								display: "grid",
+								placeItems: "center",
+								width: { xs: 96, sm: 108 },
+								height: { xs: 96, sm: 108 },
+								borderRadius: "50%",
+								color: "primary.main",
+								bgcolor: "action.hover",
+								border: 1,
+								borderColor: "divider",
+							}}
+						>
+							<MarkEmailReadOutlinedIcon
+								sx={{ fontSize: { xs: 56, sm: 64 } }}
+							/>
+						</Box>
 
-				<Button
-					type="button"
-					variant="outlined"
-					loading={requestMutation.isPending}
-					disabled={cooldown.secondsRemaining > 0}
-					onClick={() => void sendCode()}
-				>
-					{cooldown.secondsRemaining > 0
-						? `Resend code in ${cooldown.secondsRemaining}s`
-						: "Send verification code"}
-				</Button>
+						<Box sx={{ textAlign: "center" }}>
+							<Typography
+								component="h2"
+								variant="h6"
+								sx={{ fontWeight: 700 }}
+							>
+								Verify your email
+							</Typography>
+							<Typography
+								variant="body2"
+								color="text.secondary"
+								sx={{ mt: 0.75, overflowWrap: "anywhere" }}
+							>
+								We’ll send a 6-digit code to{" "}
+								{user?.email ?? "your email address"}.
+							</Typography>
+						</Box>
 
-				<Stack
-					component="form"
-					onSubmit={onSubmit}
-					noValidate
-					spacing={2}
-				>
-					<TextField
-						{...register("otp")}
-						label="6-digit code"
-						autoComplete="one-time-code"
-						error={errors.otp?.message}
-						slotProps={{
-							htmlInput: { inputMode: "numeric", maxLength: 6 },
-						}}
-					/>
-					<Button
-						type="submit"
-						loading={isSubmitting || confirmMutation.isPending}
-					>
-						Verify email
-					</Button>
-				</Stack>
+						<Button
+							type="button"
+							variant="outlined"
+							fullWidth
+							startIcon={<SendOutlinedIcon />}
+							loading={requestMutation.isPending}
+							disabled={cooldown.secondsRemaining > 0}
+							onClick={() => void sendCode()}
+						>
+							{cooldown.secondsRemaining > 0
+								? `Resend code in ${cooldown.secondsRemaining}s`
+								: "Send verification code"}
+						</Button>
 
-				{message && (
-					<Alert severity="success" role="status">
-						{message}
-					</Alert>
-				)}
-				{errors.root?.server?.message && (
-					<Alert severity="error" role="alert">
-						{errors.root.server.message}
-					</Alert>
-				)}
-			</Stack>
+						<Stack
+							component="form"
+							onSubmit={onSubmit}
+							noValidate
+							spacing={2}
+							sx={{ width: "100%" }}
+						>
+							<TextField
+								{...register("otp")}
+								label="Verification code"
+								autoComplete="one-time-code"
+								placeholder="000000"
+								error={errors.otp?.message}
+								sx={{
+									"& input": {
+										textAlign: "center",
+										letterSpacing: "0.4em",
+										fontVariantNumeric: "tabular-nums",
+									},
+								}}
+								slotProps={{
+									htmlInput: {
+										inputMode: "numeric",
+										maxLength: 6,
+										pattern: "[0-9]*",
+									},
+								}}
+							/>
+							<Button
+								type="submit"
+								fullWidth
+								startIcon={<VerifiedOutlinedIcon />}
+								loading={
+									isSubmitting || confirmMutation.isPending
+								}
+							>
+								Verify email
+							</Button>
+						</Stack>
+
+						{message && (
+							<Alert severity="success" role="status" sx={{ width: "100%" }}>
+								{message}
+							</Alert>
+						)}
+						{errors.root?.server?.message && (
+							<Alert severity="error" role="alert" sx={{ width: "100%" }}>
+								{errors.root.server.message}
+							</Alert>
+						)}
+					</Stack>
+				</CardContent>
+			</Card>
 		</PageShell>
 	);
 }
