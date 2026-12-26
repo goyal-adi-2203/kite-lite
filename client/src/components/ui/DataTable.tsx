@@ -62,16 +62,32 @@ export function DataTable<T>({
 						key={getRowKey(row)}
 						variant="outlined"
 						sx={{
+							overflow: "hidden",
+							borderRadius: 2.5,
 							borderLeftWidth: 3,
 							borderLeftColor: "primary.main",
+							bgcolor: "background.paper",
+							boxShadow: 1,
 						}}
 					>
-						<CardContent>
+						<CardContent
+							sx={{
+								p: { xs: 2, sm: 2.5 },
+								"&:last-child": {
+									pb: { xs: 2, sm: 2.5 },
+								},
+							}}
+						>
 							<Typography
 								component="h3"
 								variant="h6"
-								color="primary.main"
-								sx={{ fontWeight: 700 }}
+								sx={{
+									color: "text.primary",
+									fontWeight: 700,
+									pb: 1.25,
+									borderBottom: 1,
+									borderColor: "divider",
+								}}
 							>
 								{titleColumn
 									? renderCell(row, titleColumn)
@@ -82,9 +98,9 @@ export function DataTable<T>({
 								sx={{
 									display: "grid",
 									gridTemplateColumns: "minmax(0, 1fr)",
-									gap: 1.25,
+									gap: 1,
 									m: 0,
-									mt: 2,
+									mt: 1.5,
 								}}
 							>
 								{detailColumns.map((column) => (
@@ -94,11 +110,12 @@ export function DataTable<T>({
 										sx={{
 											display: "flex",
 											justifyContent: "space-between",
+											alignItems: "center",
 											gap: 2,
-											borderRadius: 1,
+											borderRadius: 1.25,
 											bgcolor: "action.hover",
-											px: 1,
-											py: 0.5,
+											px: 1.25,
+											py: 0.75,
 										}}
 									>
 										<Typography
@@ -116,7 +133,6 @@ export function DataTable<T>({
 											sx={{
 												m: 0,
 												textAlign: "right",
-                                                fontWeight: 100,
 												overflowWrap: "anywhere",
 											}}
 										>
