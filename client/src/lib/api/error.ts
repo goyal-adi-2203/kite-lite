@@ -14,3 +14,15 @@ export function getAccountDataErrorMessage(error: unknown): string {
 
 	return "Couldn't load account data. Check your connection and try again.";
 }
+
+export function getLogoutErrorMessage(error: unknown): string {
+	if (error instanceof ApiError && error.status === 401) {
+		return "Your session could not be verified. Try signing in again.";
+	}
+
+	if (error instanceof ApiError && error.status >= 500) {
+		return "The service couldn't end your session. Try again shortly.";
+	}
+
+	return "Couldn't end your session. Check your connection and try again.";
+}
