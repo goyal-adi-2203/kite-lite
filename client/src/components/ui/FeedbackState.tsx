@@ -29,6 +29,7 @@ export function FeedbackState(props: FeedbackStateProps) {
 		return (
 			<Alert
 				severity="error"
+				role="alert"
 				action={
 					props.onRetry ? (
 						<Button color="inherit" size="small" onClick={props.onRetry}>
@@ -43,7 +44,12 @@ export function FeedbackState(props: FeedbackStateProps) {
 	}
 
 	return (
-		<Alert severity="info" variant="outlined" role="status">
+		<Alert
+			severity="info"
+			variant="outlined"
+			role="status"
+			aria-live="polite"
+		>
 			{props.message}
 		</Alert>
 	);

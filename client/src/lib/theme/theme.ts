@@ -45,8 +45,26 @@ export function createAppTheme(mode: PaletteMode) {
 					root: {
 						borderRadius: 8,
 						fontWeight: 600,
-						minHeight: 40,
+						minHeight: 44,
 						textTransform: "none",
+					},
+				},
+			},
+			MuiIconButton: {
+				styleOverrides: {
+					root: {
+						minWidth: 44,
+						minHeight: 44,
+					},
+				},
+			},
+			MuiSelect: {
+				styleOverrides: {
+					select: {
+						boxSizing: "border-box",
+						display: "flex",
+						alignItems: "center",
+						minHeight: 44,
 					},
 				},
 			},

@@ -234,8 +234,8 @@ export default function AppLayout() {
 										}
 										className={
 											sidebarExpanded
-												? "flex items-center rounded-md px-3 py-2"
-												: "flex items-center justify-center rounded-md px-0 py-2"
+												? "flex min-h-11 items-center rounded-md px-3 py-2"
+												: "flex min-h-11 items-center justify-center rounded-md px-0 py-2"
 										}
 										style={({ isActive }) => ({
 											backgroundColor: isActive
