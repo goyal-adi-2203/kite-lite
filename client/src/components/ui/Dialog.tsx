@@ -4,6 +4,7 @@ import {
 	DialogContent,
 	DialogTitle,
 	Drawer,
+	Box,
 	IconButton,
 	Button as MuiButton,
 	useMediaQuery,
@@ -71,12 +72,30 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
 						"aria-labelledby": titleId,
 						sx: {
 							maxHeight: "min(90dvh, 48rem)",
-							borderTopLeftRadius: 2,
-							borderTopRightRadius: 2,
+							overflowY: "auto",
+							border: 1,
+							borderColor: "divider",
+							borderBottom: 0,
+							borderTopLeftRadius: 3,
+							borderTopRightRadius: 3,
+							bgcolor: "background.paper",
+							boxShadow: 24,
+							pb: "env(safe-area-inset-bottom)",
 						},
 					},
 				}}
 			>
+				<Box
+					aria-hidden="true"
+					sx={{
+						width: 32,
+						height: 4,
+						mx: "auto",
+						mt: 1.25,
+						borderRadius: 999,
+						bgcolor: "text.disabled",
+					}}
+				/>
 				{content}
 			</Drawer>
 		);
