@@ -9,6 +9,7 @@ import (
 
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
 	httpmodels "github.com/goyal-adi-2203/kite-lite/server/api/internal/http/models"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/mappers"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/middleware"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
@@ -127,10 +128,12 @@ func writeMarketOrderResponse(
 		return
 	}
 
+	if order == nil || execution == nil {
+		utils.WriteJSONError(w, nethttp.StatusInternalServerError, "could not place order")
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(nethttp.StatusCreated)
-	_ = json.NewEncoder(w).Encode(httpmodels.OrderResponse{
-		Order:     order,
-		Execution: execution,
-	})
+	_ = json.NewEncoder(w).Encode(mappers.MapOrderResponse(order, execution))
 }

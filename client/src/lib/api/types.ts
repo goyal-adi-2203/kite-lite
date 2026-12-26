@@ -102,6 +102,40 @@ type LegacyPortfolioDto = {
 	Positions: LegacyPortfolioPositionDto[];
 };
 
+export type OrderSide = "BUY" | "SELL";
+
+export type PlaceMarketOrderRequest = {
+	instrument_id: number;
+	side: OrderSide;
+	order_type: "MARKET";
+	quantity: string;
+	client_order_id: string;
+};
+
+export type OrderDto = {
+	client_order_id: string;
+	instrument_id: number;
+	side: OrderSide;
+	order_type: "MARKET";
+	quantity: string;
+	status: string;
+	execution_venue: string;
+};
+
+export type ExecutionDto = {
+	quantity: string;
+	price: string;
+	executed_at: string;
+	source: string;
+};
+
+export type PlaceMarketOrderResponse = {
+	order: OrderDto;
+	execution: ExecutionDto;
+};
+
+
+
 export type PortfolioPayload = PortfolioResponse | { portfolio: LegacyPortfolioDto };
 
 export function normalizeLegacyPortfolio(dto: LegacyPortfolioDto): Portfolio {

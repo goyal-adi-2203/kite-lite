@@ -5,12 +5,9 @@ import { Alert, Box, Link as MuiLink, Stack } from "@mui/material";
 import PageShell from "../PageShell";
 import { Button } from "../../components/ui/Button";
 import { TextField } from "../../components/ui/TextField";
-import {
-	signInSchema,
-	type SignInFormValues,
-} from "../../lib/validations/auth";
+import { signInSchema, type SignInFormValues } from "./authSchema";
 import { useAuth } from "../../lib/auth/useAuth";
-import { getAuthFormError } from "../../lib/auth/formErrors";
+import { getAuthFormError } from "./formErrors";
 
 export default function SignInPage() {
 	const {

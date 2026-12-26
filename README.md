@@ -22,6 +22,9 @@ Run the API tests with:
 go test ./server/api/...
 ```
 
+See [TESTING.md](./docs/TESTING.md) for verbose tests, coverage reports, and
+the optional gocov dashboard.
+
 Run migrations:
 
 ```powershell

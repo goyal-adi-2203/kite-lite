@@ -48,6 +48,7 @@ export default function AccountSelector({
 		return (
 			<Alert
 				severity="error"
+				role="alert"
 				action={
 					<Button color="inherit" size="small" onClick={onRetry}>
 						Retry
@@ -67,6 +68,7 @@ export default function AccountSelector({
 				label="No accounts"
 				variant="outlined"
 				role="status"
+				aria-live="polite"
 			/>
 		);
 	}

@@ -5,12 +5,9 @@ import { Alert, Stack } from "@mui/material";
 import PageShell from "../PageShell";
 import { Button } from "../../components/ui/Button";
 import { TextField } from "../../components/ui/TextField";
-import {
-	signUpSchema,
-	type SignUpFormValues,
-} from "../../lib/validations/auth";
+import { signUpSchema, type SignUpFormValues } from "./authSchema";
 import { useAuth } from "../../lib/auth/useAuth";
-import { getAuthFormError } from "../../lib/auth/formErrors";
+import { getAuthFormError } from "./formErrors";
 
 export default function SignUpPage() {
 	const navigate = useNavigate();

@@ -220,7 +220,15 @@ export default function AuthLayout() {
 					>
 						<ThemeToggle />
 					</Box>
-					<Stack spacing={2.5} sx={{ width: "100%", minWidth: 0 }}>
+					<Stack
+						spacing={2.5}
+						sx={{
+							width: "100%",
+							minWidth: 0,
+							maxWidth: 480,
+							mx: "auto",
+						}}
+					>
 						<Outlet />
 						{hasAlternateSignIn && (
 							<>

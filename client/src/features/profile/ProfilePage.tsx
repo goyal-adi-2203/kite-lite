@@ -4,33 +4,23 @@ import {
 	Box,
 	Card,
 	CardContent,
+	Chip,
 	Divider,
 	Stack,
 	Typography,
 } from "@mui/material";
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import DevicesOutlinedIcon from "@mui/icons-material/DevicesOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import PageShell from "../PageShell";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
-import { ApiError } from "../../lib/api/client";
+import { getLogoutErrorMessage } from "../../lib/api/error";
 import { useAuth } from "../../lib/auth/useAuth";
 
-function getLogoutErrorMessage(error: unknown): string {
-	if (error instanceof ApiError && error.status === 401) {
-		return "Your session could not be verified. Try signing in again.";
-	}
-
-	if (error instanceof ApiError && error.status >= 500) {
-		return "The service couldn't end your session. Try again shortly.";
-	}
-
-	return "Couldn't end your session. Check your connection and try again.";
-}
-
 export default function ProfilePage() {
+	const navigate = useNavigate();
 	const { user, logout, logoutAll } = useAuth();
 	const { userId: routeUserId } = useParams();
 	const [pendingAction, setPendingAction] = useState<
@@ -71,6 +61,48 @@ export default function ProfilePage() {
 			description="Manage your account details and active sessions."
 		>
 			<Stack spacing={2.5} sx={{ mt: 3, maxWidth: 760 }}>
+				{user && !user.emailVerified && (
+					<Alert
+						severity="warning"
+						icon={false}
+						action={
+							<Button
+								onClick={() => navigate("/verify-email")}
+								variant="outlined"
+								color="warning"
+								size="small"
+							>
+								Verify email
+							</Button>
+						}
+						sx={{
+							width: "100%",
+							alignItems: "center",
+							flexWrap: { xs: "wrap", sm: "nowrap" },
+							"& .MuiAlert-message": {
+								minWidth: 0,
+							},
+							"& .MuiAlert-action": {
+								alignItems: "center",
+								flexBasis: { xs: "100%", sm: "auto" },
+								justifyContent: "flex-end",
+								marginLeft: { xs: 0, sm: "auto" },
+								marginRight: 0,
+								padding: { xs: 0, sm: "4px 0 0 16px" },
+							},
+						}}
+					>
+						<Typography
+							variant="subtitle2"
+							sx={{ fontWeight: 650 }}
+						>
+							Verify your email
+						</Typography>
+						<Typography variant="body2">
+							Confirm your address to complete account setup.
+						</Typography>
+					</Alert>
+				)}
 				<Card variant="outlined">
 					<CardContent
 						sx={{
@@ -81,7 +113,9 @@ export default function ProfilePage() {
 						<Stack
 							direction={{ xs: "column", sm: "row" }}
 							spacing={2}
-							sx={{ alignItems: { xs: "flex-start", sm: "center" } }}
+							sx={{
+								alignItems: { xs: "flex-start", sm: "center" },
+							}}
 						>
 							<Box
 								sx={{
@@ -97,12 +131,18 @@ export default function ProfilePage() {
 								<AccountBalanceWalletOutlinedIcon />
 							</Box>
 							<Box sx={{ minWidth: 0, flex: 1 }}>
-								<Typography variant="overline" color="text.secondary">
+								<Typography
+									variant="overline"
+									color="text.secondary"
+								>
 									USER DETAILS
 								</Typography>
 								<Typography
 									variant="h6"
-									sx={{ fontWeight: 650, overflowWrap: "anywhere" }}
+									sx={{
+										fontWeight: 650,
+										overflowWrap: "anywhere",
+									}}
 								>
 									{user?.email ?? "Email unavailable"}
 								</Typography>
@@ -112,25 +152,54 @@ export default function ProfilePage() {
 						<Box
 							sx={{
 								display: "grid",
-								gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+								gridTemplateColumns: {
+									xs: "1fr",
+									sm: "1fr 1fr",
+								},
 								gap: 2,
 							}}
 						>
 							<Box>
-								<Typography variant="body2" color="text.secondary">
+								<Typography
+									variant="body2"
+									color="text.secondary"
+								>
 									User Status
 								</Typography>
-								<Typography sx={{ mt: 0.5, fontWeight: 600 }}>
-									{user?.status ?? "Unavailable"}
-								</Typography>
+								<Chip
+									label={user?.status ?? "Unavailable"}
+									color={
+										user?.status === "ACTIVE"
+											? "success"
+											: "error"
+									}
+									variant="outlined"
+									size="small"
+									sx={{ mt: 0.75 }}
+								/>
 							</Box>
 							<Box>
-								<Typography variant="body2" color="text.secondary">
+								<Typography
+									variant="body2"
+									color="text.secondary"
+								>
 									Email Verification
 								</Typography>
-								<Typography sx={{ mt: 0.5, fontWeight: 600 }}>
-									{user?.emailVerified ? "Verified" : "Not verified"}
-								</Typography>
+								<Chip
+									label={
+										user?.emailVerified
+											? "Verified"
+											: "Not verified"
+									}
+									color={
+										user?.emailVerified
+											? "success"
+											: "error"
+									}
+									variant="outlined"
+									size="small"
+									sx={{ mt: 0.75 }}
+								/>
 							</Box>
 						</Box>
 					</CardContent>
@@ -145,7 +214,10 @@ export default function ProfilePage() {
 					>
 						<Stack spacing={2}>
 							<Box>
-								<Typography variant="h6" sx={{ fontWeight: 650 }}>
+								<Typography
+									variant="h6"
+									sx={{ fontWeight: 650 }}
+								>
 									Session security
 								</Typography>
 								<Typography
@@ -161,7 +233,10 @@ export default function ProfilePage() {
 									{errorMessage}
 								</Alert>
 							)}
-							<Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+							<Stack
+								direction={{ xs: "column", sm: "row" }}
+								spacing={1.5}
+							>
 								<Button
 									variant="outlined"
 									startIcon={<LogoutOutlinedIcon />}
@@ -194,8 +269,8 @@ export default function ProfilePage() {
 			>
 				<Stack spacing={2}>
 					<Typography>
-						This will end all active sessions for your account, including
-						this one.
+						This will end all active sessions for your account,
+						including this one.
 					</Typography>
 					<Button
 						color="error"
