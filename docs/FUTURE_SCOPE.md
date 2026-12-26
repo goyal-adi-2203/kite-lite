@@ -6,7 +6,7 @@
 - **Multi-Factor Authentication** — Add TOTP or WebAuthn as optional account security.
 - **Account Lockout** — Temporarily lock accounts after repeated abuse or failed recovery attempts.
 - **Suspicious Recovery Notifications** — Notify users about password resets or account recovery activity.
-- **OTP State Storage (Review)** — Compare MySQL, Redis, signed challenges, and external OTP providers for scale, expiry, attempt limits, and recovery durability.
+- **OTP State Storage (Review)** — OTP state is currently stored in MySQL; evaluate Redis, signed challenges, or external providers if scale, expiry, attempt-limit, or recovery requirements change.
 
 ## Security
 
@@ -39,11 +39,11 @@
 
 ## Frontend
 
-- **Tablet Navigation** — Design tablet-specific navigation behavior and breakpoints distinct from mobile and desktop layouts.
+- **Tablet Navigation** — Add tablet-specific navigation behavior; the current layout switches from mobile bottom navigation to the desktop sidebar at the tablet breakpoint.
 - **Instrument and Trading Discovery APIs** — Add instrument list/search/detail endpoints and stable instrument identifiers for frontend discovery.
 - **Order History APIs** — Add order list/detail endpoints and pagination conventions.
 - **Watchlist APIs** — Add watchlist CRUD and account-specific watchlist state.
 - **Market Quote APIs** — Add quote detail endpoints or a streaming protocol for live prices and charts.
-- **Trading Interface** — Add account, portfolio, watchlist, order-entry, and order-history screens.
+- **Watchlist and Order-History UI** — Add these screens after their APIs are available; account, portfolio, and market-order screens are implemented.
 - **Real-Time UI** — Add live quote updates, reconnect handling, charts, and notifications.
 - **Mobile Applications** — Build native or cross-platform clients after the API contract stabilizes.
