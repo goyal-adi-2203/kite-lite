@@ -251,6 +251,46 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/Instrument'
+    AddWatchlistItemRequest:
+      type: object
+      required: [instrument_id]
+      properties:
+        instrument_id:
+          type: integer
+          format: uint64
+          minimum: 1
+    WatchlistItem:
+      type: object
+      properties:
+        instrument_id:
+          type: integer
+          format: uint64
+        exchange:
+          type: string
+        symbol:
+          type: string
+        name:
+          type: string
+          nullable: true
+        currency:
+          type: string
+        status:
+          type: string
+    WatchlistEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            watchlist:
+              type: array
+              items:
+                $ref: '#/components/schemas/WatchlistItem'
+    WatchlistItemEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/WatchlistItem'
     PlaceOrderRequest:
       type: object
       required: [instrument_id, side, order_type, quantity, client_order_id]
@@ -636,6 +676,159 @@ paths:
           description: Account not found
         '409':
           description: Insufficient cash or position
+  /accounts/{externalId}/watchlist:
+    get:
+      tags: [Watchlist]
+      summary: List an account's watchlist
+      description: >-
+        Lists instruments saved to an account owned by the authenticated user.
+        Items are ordered by symbol, exchange, and instrument ID. Inactive
+        instruments remain visible so they can still be removed.
+      security:
+        - AccessCookie: []
+      parameters:
+        - name: externalId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account watchlist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchlistEnvelope'
+              example:
+                data:
+                  watchlist:
+                    - instrument_id: 1
+                      exchange: NSE
+                      symbol: RELIANCE
+                      name: Reliance Industries Limited
+                      currency: INR
+                      status: ACTIVE
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Account not found or not owned by the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Account verification or watchlist lookup failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags: [Watchlist]
+      summary: Add an instrument to an account's watchlist
+      security:
+        - AccessCookie: []
+      parameters:
+        - name: externalId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddWatchlistItemRequest'
+            example:
+              instrument_id: 1
+      responses:
+        '201':
+          description: Instrument added to the watchlist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchlistItemEnvelope'
+        '400':
+          description: Invalid JSON or instrument_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Account or instrument not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Instrument is inactive or already on the watchlist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Account verification or watchlist add failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /accounts/{externalId}/watchlist/{instrumentId}:
+    delete:
+      tags: [Watchlist]
+      summary: Remove an instrument from an account's watchlist
+      security:
+        - AccessCookie: []
+      parameters:
+        - name: externalId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: instrumentId
+          in: path
+          required: true
+          description: Positive instrument ID.
+          schema:
+            type: integer
+            format: uint64
+            minimum: 1
+      responses:
+        '204':
+          description: Instrument removed
+        '400':
+          description: Invalid instrumentId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Account or watchlist entry not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Account verification or watchlist removal failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /accounts/{externalId}/portfolio:
     get:
       tags: [Portfolio]
