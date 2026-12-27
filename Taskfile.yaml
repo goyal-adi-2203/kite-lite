@@ -7,6 +7,16 @@ tasks:
     dir: ./client
     cmds:
       - npm run dev
+  test-frontend:
+    desc: Run frontend tests once
+    dir: ./client
+    cmds:
+      - npm run test:run
+  test-frontend-coverage:
+    desc: Run frontend tests and generate the HTML coverage report
+    dir: ./client
+    cmds:
+      - npm run test:coverage
 # server tasks
   server-air:
     desc: Run the server with live reload
@@ -29,7 +39,22 @@ tasks:
     desc: Compile go binary for server
     cmds:
       - go build -o bin/app ./cmd/server
-  test-server:
-    desc: Run all server side tests
+  test-backend:
+    desc: Run all backend tests
     cmds:
-      - go test -v ./...
+      - go test -v ./server/api/...
+  test-backend-coverage:
+    desc: Run backend tests with package coverage
+    cmds:
+      - go test ./server/api/... -cover
+  test-backend-coverage-gocov:
+    desc: Generate and open the interactive gocov coverage dashboard
+    cmds:
+      - gocov test ./server/api/... | gocov-html -t kit -r > coverage-dashboard.html
+      - powershell -NoProfile -Command "Start-Process .\\coverage-dashboard.html"
+# common tasks
+  test:
+    desc: Run backend and frontend tests
+    deps:
+      - test-backend
+      - test-frontend

@@ -5,6 +5,7 @@ import (
 
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/domain"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/http/models"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/utils"
 )
 
 func MapOrderResponse(
@@ -28,4 +29,32 @@ func MapOrderResponse(
 			Source:     execution.Source,
 		},
 	}
+}
+
+
+func MapOrderHistory(orders []*domain.Order) []models.OrderHistoryItemDTO {
+	items := make([]models.OrderHistoryItemDTO, 0, len(orders))
+	for _, o := range orders {
+		var lim *string
+		if o.LimitPrice != nil {
+			v := o.LimitPrice.String()
+			lim = &v
+		}
+
+		items = append(items, models.OrderHistoryItemDTO{
+			ClientOrderID:  o.ClientOrderId,
+			InstrumentID:   o.InstrumentId,
+			Side:           o.Side,
+			OrderType:      o.OrderType,
+			Quantity:       o.Quantity.String(),
+			LimitPrice:     lim,
+			Status:         o.Status,
+			ExecutionVenue: o.ExecutionVenue,
+			SubmittedAt:    utils.FormatTime(o.SubmittedAt),
+			TerminalAt:     utils.FormatTime(o.TerminalAt),
+			CreatedAt:      o.CreatedAt.UTC().Format(time.RFC3339Nano),
+		})
+	}
+
+	return items
 }
