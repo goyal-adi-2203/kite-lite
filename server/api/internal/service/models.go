@@ -6,6 +6,7 @@ import (
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/instrument"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/portfolio"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/watchlist"
 )
 
 type Services struct {
@@ -14,4 +15,5 @@ type Services struct {
 	AccountService    *account.AccountService
 	AuthService       *auth.AuthService
 	InstrumentService *instrument.InstrumentService
+	WatchlistService  *watchlist.WatchlistService
 }
