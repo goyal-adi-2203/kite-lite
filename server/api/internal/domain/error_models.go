@@ -83,3 +83,4 @@ func (e InvalidCredentialsError) Unwrap() error {
 
 var ErrInvalidSearchQuery = errors.New("invalid instrument search query")
 
+var ErrInvalidOrderPagination = errors.New("invalid order pagination")
