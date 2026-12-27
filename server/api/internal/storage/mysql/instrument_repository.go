@@ -121,7 +121,7 @@ func (r *InstrumentRepository) SearchActive(
 	instruments := make([]*domain.Instrument, 0)
 	for rows.Next() {
 		v, e := scanInstrument(rows)
-		if err != nil {
+		if e != nil {
 			return nil, fmt.Errorf("scan active instrument: %w", e)
 		}
 		instruments = append(instruments, v)
