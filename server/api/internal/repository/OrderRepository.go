@@ -15,7 +15,12 @@ type OrderRepository interface {
 		execution *domain.Execution,
 	) (*domain.Order, error)
 	FindByID(ctx context.Context, id uint64) (*domain.Order, error)
-	FindByAccountID(ctx context.Context, accountId uint64) ([]*domain.Order, error)
+	FindPageByAccountID(
+		ctx context.Context,
+		accountId uint64,
+		limit int64,
+		offset int64,
+	) ([]*domain.Order, error)
 	FindByClientOrderID(
 		ctx context.Context,
 		accountId uint64,
