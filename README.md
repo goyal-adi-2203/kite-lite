@@ -264,6 +264,7 @@ All account endpoints require the access cookie.
 
 - `GET /accounts` - list accounts owned by the authenticated user
 - `GET /accounts/{externalId}` - get an owned account
+- `GET /accounts/{externalId}/orders` - list simulated order history for an owned account
 
 Account external IDs are the public account reference used in URLs and the
 frontend. The database account ID is internal and is never returned. Every
@@ -363,6 +364,57 @@ Returns `201 Created` with the created order and execution:
   "execution": {}
 }
 ```
+
+### Order history
+
+`GET /accounts/{externalId}/orders`
+
+Requires the access cookie and account ownership. Returns simulated orders for
+the account, newest first, in bounded pages.
+
+Optional query parameters:
+
+- `page`: positive one-based page number; defaults to `1`
+- `page_size`: positive integer from `1` to `50`; defaults to `20`
+
+Example:
+
+```http
+GET /accounts/dummy-account-1/orders?page=1&page_size=20
+```
+
+Returns `200 OK` with:
+
+```json
+{
+  "data": {
+    "orders": [
+      {
+        "client_order_id": "dummy-account-1-buy-reliance-001",
+        "instrument_id": 1,
+        "side": "BUY",
+        "order_type": "MARKET",
+        "quantity": "10",
+        "limit_price": null,
+        "status": "FILLED",
+        "execution_venue": "SIMULATED",
+        "submitted_at": "2026-01-01T00:00:00Z",
+        "terminal_at": "2026-01-01T00:00:00Z",
+        "created_at": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "page_size": 20,
+      "has_more": false
+    }
+  }
+}
+```
+
+Empty pages return `"orders": []` and `"has_more": false`. Invalid pagination
+returns `400 Bad Request`; unauthenticated requests return `401 Unauthorized`;
+unknown or non-owned accounts return `404 Not Found`.
 
 ## Portfolio
 
