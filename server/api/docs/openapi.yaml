@@ -157,6 +157,61 @@ components:
           type: object
         execution:
           type: object
+    OrderHistoryItem:
+      type: object
+      properties:
+        client_order_id:
+          type: string
+        instrument_id:
+          type: integer
+          format: uint64
+        side:
+          type: string
+          enum: [BUY, SELL]
+        order_type:
+          type: string
+          enum: [MARKET]
+        quantity:
+          type: string
+        limit_price:
+          type: string
+          nullable: true
+        status:
+          type: string
+        execution_venue:
+          type: string
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        terminal_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+    OrderHistoryEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            orders:
+              type: array
+              items:
+                $ref: '#/components/schemas/OrderHistoryItem'
+            pagination:
+              type: object
+              properties:
+                page:
+                  type: integer
+                  format: int64
+                page_size:
+                  type: integer
+                  format: int64
+                has_more:
+                  type: boolean
     Account:
       type: object
       properties:
@@ -466,6 +521,89 @@ paths:
         '404':
           description: Account not found
   /accounts/{externalId}/orders:
+    get:
+      tags: [Trading]
+      summary: List an account's simulated order history
+      description: >-
+        Lists orders for an account owned by the authenticated user, newest
+        first. The endpoint uses created_at and id as deterministic ordering
+        keys and fetches one extra row to calculate has_more.
+      security:
+        - AccessCookie: []
+      parameters:
+        - name: externalId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          description: One-based page number.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            default: 1
+        - name: page_size
+          in: query
+          required: false
+          description: Number of orders per page.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Account order history page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderHistoryEnvelope'
+              example:
+                data:
+                  orders:
+                    - client_order_id: dummy-account-1-buy-reliance-001
+                      instrument_id: 1
+                      side: BUY
+                      order_type: MARKET
+                      quantity: '10'
+                      limit_price: null
+                      status: FILLED
+                      execution_venue: SIMULATED
+                      submitted_at: '2026-01-01T00:00:00Z'
+                      terminal_at: '2026-01-01T00:00:00Z'
+                      created_at: '2026-01-01T00:00:00Z'
+                  pagination:
+                    page: 1
+                    page_size: 20
+                    has_more: false
+        '400':
+          description: Invalid pagination parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Account not found or not owned by the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Account verification or order-history lookup failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     post:
       tags: [Trading]
       summary: Place a simulated market buy or sell order
