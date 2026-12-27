@@ -6,6 +6,7 @@ import (
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller/account"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller/auth"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller/healthz"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller/instrument"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller/portfolio"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller/trade"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/middleware"
@@ -46,4 +47,12 @@ func RegisterTradeRoutes(mux *nethttp.ServeMux, services *service.Services) {
 	requireAuth := middleware.RequireAuth(services.AuthService)
 	mux.Handle("POST /accounts/{externalId}/orders", requireAuth(trade.PlaceMarketOrder(services)))
 	mux.Handle("GET /accounts/{externalId}/portfolio", requireAuth(portfolio.GetPortfolio(services)))
+}
+
+
+// Register Instrument Routes
+func RegisterInstrumentRoutes(mux *nethttp.ServeMux, services *service.Services) {
+	requireAuth := middleware.RequireAuth(services.AuthService)
+
+	mux.Handle("GET /instruments", requireAuth(instrument.Search(services)))
 }

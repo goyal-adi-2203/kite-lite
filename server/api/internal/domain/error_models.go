@@ -80,3 +80,6 @@ func (e InvalidCredentialsError) Unwrap() error {
 }
 
 
+
+var ErrInvalidSearchQuery = errors.New("invalid instrument search query")
+
