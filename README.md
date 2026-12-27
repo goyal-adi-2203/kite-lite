@@ -265,6 +265,9 @@ All account endpoints require the access cookie.
 - `GET /accounts` - list accounts owned by the authenticated user
 - `GET /accounts/{externalId}` - get an owned account
 - `GET /accounts/{externalId}/orders` - list simulated order history for an owned account
+- `GET /accounts/{externalId}/watchlist` - list an owned account's watchlist
+- `POST /accounts/{externalId}/watchlist` - add an active instrument
+- `DELETE /accounts/{externalId}/watchlist/{instrumentId}` - remove an instrument
 
 Account external IDs are the public account reference used in URLs and the
 frontend. The database account ID is internal and is never returned. Every
@@ -415,6 +418,53 @@ Returns `200 OK` with:
 Empty pages return `"orders": []` and `"has_more": false`. Invalid pagination
 returns `400 Bad Request`; unauthenticated requests return `401 Unauthorized`;
 unknown or non-owned accounts return `404 Not Found`.
+
+## Watchlist
+
+All watchlist endpoints require the access cookie and account ownership.
+
+`GET /accounts/{externalId}/watchlist` returns saved instruments ordered by
+symbol, exchange, and instrument ID. Inactive instruments remain visible with
+their `status`, and an empty watchlist returns `"watchlist": []`.
+
+```json
+{
+  "data": {
+    "watchlist": [
+      {
+        "instrument_id": 1,
+        "exchange": "NSE",
+        "symbol": "RELIANCE",
+        "name": "Reliance Industries Limited",
+        "currency": "INR",
+        "status": "ACTIVE"
+      }
+    ]
+  }
+}
+```
+
+`POST /accounts/{externalId}/watchlist` accepts a positive `instrument_id`.
+Only active instruments can be added. It returns `201 Created` with the added
+instrument in the standard `data` envelope:
+
+```json
+{
+  "data": {
+    "instrument_id": 1,
+    "exchange": "NSE",
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries Limited",
+    "currency": "INR",
+    "status": "ACTIVE"
+  }
+}
+```
+
+`DELETE /accounts/{externalId}/watchlist/{instrumentId}` returns
+`204 No Content` after removal. Invalid IDs return `400 Bad Request`; unknown
+or non-owned accounts and missing watchlist entries return `404 Not Found`;
+inactive instruments and duplicate entries return `409 Conflict`.
 
 ## Portfolio
 
