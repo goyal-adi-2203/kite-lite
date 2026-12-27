@@ -84,3 +84,11 @@ func (e InvalidCredentialsError) Unwrap() error {
 var ErrInvalidSearchQuery = errors.New("invalid instrument search query")
 
 var ErrInvalidOrderPagination = errors.New("invalid order pagination")
+
+var (
+	ErrWatchlistItemExists   = errors.New("watchlist item already exists")
+	ErrWatchlistItemNotFound = errors.New("watchlist item not found")
+	ErrInstrumentNotActive   = errors.New("instrument is not active")
+)
+
+var ErrInvalidInstrumentID = errors.New("invalid instrument ID")

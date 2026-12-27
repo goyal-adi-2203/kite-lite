@@ -9,6 +9,7 @@ import (
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller/instrument"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller/portfolio"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller/trade"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/controller/watchlist"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/middleware"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service"
 )
@@ -57,4 +58,13 @@ func RegisterInstrumentRoutes(mux *nethttp.ServeMux, services *service.Services)
 	requireAuth := middleware.RequireAuth(services.AuthService)
 
 	mux.Handle("GET /instruments", requireAuth(instrument.Search(services)))
+}
+
+
+func RegisterWatchlistRoutes(mux *nethttp.ServeMux, services *service.Services) {
+	requireAuth := middleware.RequireAuth(services.AuthService)
+
+	mux.Handle("GET /accounts/{externalId}/watchlist", requireAuth(watchlist.List(services)))
+	mux.Handle("POST /accounts/{externalId}/watchlist", requireAuth(watchlist.Add(services)))
+	mux.Handle("DELETE /accounts/{externalId}/watchlist/{instrumentId}", requireAuth(watchlist.Remove(services)))
 }
