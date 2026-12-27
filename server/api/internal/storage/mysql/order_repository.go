@@ -131,19 +131,25 @@ func (o *OrderRepository) CreateWithExecution(ctx context.Context, tx *sql.Tx, o
 	return o.findByIDTx(ctx, tx, order.Id)
 }
 
-func (o *OrderRepository) FindByAccountID(ctx context.Context, accountId uint64) ([]*domain.Order, error) {
+func (o *OrderRepository) FindPageByAccountID(
+	ctx context.Context,
+	accountID uint64,
+	limit int64,
+	offset int64,
+) ([]*domain.Order, error) {
 	const query = `
 		SELECT id, account_id, instrument_id, client_order_id, broker_order_id,
 		       side, order_type, quantity, limit_price, status,
 		       execution_venue, submitted_at, terminal_at, created_at, updated_at
 		FROM orders
 		WHERE account_id = ?
-		ORDER BY created_at DESC
+		ORDER BY created_at DESC, id DESC
+		LIMIT ? OFFSET ?
 	`
 
-	rows, err := o.db.QueryContext(ctx, query, accountId)
+	rows, err := o.db.QueryContext(ctx, query, accountID, limit, offset)
 	if err != nil {
-		return nil, fmt.Errorf("find orders for account %d: %w", accountId, err)
+		return nil, fmt.Errorf("find order page for account %d: %w", accountID, err)
 	}
 	defer rows.Close()
 
@@ -151,12 +157,12 @@ func (o *OrderRepository) FindByAccountID(ctx context.Context, accountId uint64)
 	for rows.Next() {
 		order, err := scanOrder(rows)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("scan order for account %d: %w", accountID, err)
 		}
 		orders = append(orders, order)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate account %d orders: %w", accountId, err)
+		return nil, fmt.Errorf("iterate account %d orders: %w", accountID, err)
 	}
 
 	return orders, nil

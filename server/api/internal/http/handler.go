@@ -31,6 +31,12 @@ func NewHandler(services *service.Services) (nethttp.Handler, error) {
 	if services.AuthService == nil {
 		return nil, errors.New("Auth Service is required")
 	}
+	if services.InstrumentService == nil {
+		return nil, errors.New("instrument service is required")
+	}
+	if services.WatchlistService == nil {
+		return nil, errors.New("watchlist service is required")
+	}
 
 	mux := nethttp.NewServeMux()
 
@@ -39,6 +45,8 @@ func NewHandler(services *service.Services) (nethttp.Handler, error) {
 	routes.RegisterAuthRoutes(mux, services)
 	routes.RegisterAccountRoutes(mux, services)
 	routes.RegisterTradeRoutes(mux, services)
+	routes.RegisterInstrumentRoutes(mux, services)
+	routes.RegisterWatchlistRoutes(mux, services)
 
 	return &Handler{
 		services: services,

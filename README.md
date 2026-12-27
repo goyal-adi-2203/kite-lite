@@ -61,6 +61,7 @@ The Swagger UI supports cookie-based authenticated requests. Sign in through
 - **Authentication:** signup, sign-in, refresh, logout, password reset, and email verification
 - **Users:** `GET /me`
 - **Accounts:** list owned accounts and get one owned account
+- **Instruments:** search active instruments by symbol or name
 - **Trading:** place simulated market BUY/SELL orders
 - **Portfolio:** get available cash and open positions
 
@@ -263,6 +264,10 @@ All account endpoints require the access cookie.
 
 - `GET /accounts` - list accounts owned by the authenticated user
 - `GET /accounts/{externalId}` - get an owned account
+- `GET /accounts/{externalId}/orders` - list simulated order history for an owned account
+- `GET /accounts/{externalId}/watchlist` - list an owned account's watchlist
+- `POST /accounts/{externalId}/watchlist` - add an active instrument
+- `DELETE /accounts/{externalId}/watchlist/{instrumentId}` - remove an instrument
 
 Account external IDs are the public account reference used in URLs and the
 frontend. The database account ID is internal and is never returned. Every
@@ -285,6 +290,43 @@ request still checks that the authenticated user owns the external ID.
 ```
 
 `GET /accounts/{externalId}` returns a single account object in `data`.
+
+## Instruments
+
+`GET /instruments?q={query}`
+
+Requires the access cookie. Searches active instruments by a
+case-insensitive substring of the symbol or name. The query is trimmed and
+must contain 2-64 Unicode characters. Results are ordered by symbol and limited
+to 10. This endpoint returns instrument details only; it does not provide
+quotes or prices.
+
+Example:
+
+```http
+GET /instruments?q=rel
+```
+
+Returns `200 OK`:
+
+```json
+{
+  "data": {
+    "instruments": [
+      {
+        "id": 1,
+        "exchange": "NSE",
+        "symbol": "RELIANCE",
+        "name": "Reliance Industries Limited",
+        "currency": "INR"
+      }
+    ]
+  }
+}
+```
+
+No matches return `200 OK` with `"instruments": []`. Invalid or missing queries
+return `400 Bad Request`; unauthenticated requests return `401 Unauthorized`.
 
 ## Orders
 
@@ -325,6 +367,104 @@ Returns `201 Created` with the created order and execution:
   "execution": {}
 }
 ```
+
+### Order history
+
+`GET /accounts/{externalId}/orders`
+
+Requires the access cookie and account ownership. Returns simulated orders for
+the account, newest first, in bounded pages.
+
+Optional query parameters:
+
+- `page`: positive one-based page number; defaults to `1`
+- `page_size`: positive integer from `1` to `50`; defaults to `20`
+
+Example:
+
+```http
+GET /accounts/dummy-account-1/orders?page=1&page_size=20
+```
+
+Returns `200 OK` with:
+
+```json
+{
+  "data": {
+    "orders": [
+      {
+        "client_order_id": "dummy-account-1-buy-reliance-001",
+        "instrument_id": 1,
+        "side": "BUY",
+        "order_type": "MARKET",
+        "quantity": "10",
+        "limit_price": null,
+        "status": "FILLED",
+        "execution_venue": "SIMULATED",
+        "submitted_at": "2026-01-01T00:00:00Z",
+        "terminal_at": "2026-01-01T00:00:00Z",
+        "created_at": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "page_size": 20,
+      "has_more": false
+    }
+  }
+}
+```
+
+Empty pages return `"orders": []` and `"has_more": false`. Invalid pagination
+returns `400 Bad Request`; unauthenticated requests return `401 Unauthorized`;
+unknown or non-owned accounts return `404 Not Found`.
+
+## Watchlist
+
+All watchlist endpoints require the access cookie and account ownership.
+
+`GET /accounts/{externalId}/watchlist` returns saved instruments ordered by
+symbol, exchange, and instrument ID. Inactive instruments remain visible with
+their `status`, and an empty watchlist returns `"watchlist": []`.
+
+```json
+{
+  "data": {
+    "watchlist": [
+      {
+        "instrument_id": 1,
+        "exchange": "NSE",
+        "symbol": "RELIANCE",
+        "name": "Reliance Industries Limited",
+        "currency": "INR",
+        "status": "ACTIVE"
+      }
+    ]
+  }
+}
+```
+
+`POST /accounts/{externalId}/watchlist` accepts a positive `instrument_id`.
+Only active instruments can be added. It returns `201 Created` with the added
+instrument in the standard `data` envelope:
+
+```json
+{
+  "data": {
+    "instrument_id": 1,
+    "exchange": "NSE",
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries Limited",
+    "currency": "INR",
+    "status": "ACTIVE"
+  }
+}
+```
+
+`DELETE /accounts/{externalId}/watchlist/{instrumentId}` returns
+`204 No Content` after removal. Invalid IDs return `400 Bad Request`; unknown
+or non-owned accounts and missing watchlist entries return `404 Not Found`;
+inactive instruments and duplicate entries return `409 Conflict`.
 
 ## Portfolio
 
