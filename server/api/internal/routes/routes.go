@@ -45,8 +45,10 @@ func RegisterAccountRoutes(mux *nethttp.ServeMux, services *service.Services) {
 // Register Order Routes
 func RegisterTradeRoutes(mux *nethttp.ServeMux, services *service.Services) {
 	requireAuth := middleware.RequireAuth(services.AuthService)
+
 	mux.Handle("POST /accounts/{externalId}/orders", requireAuth(trade.PlaceMarketOrder(services)))
 	mux.Handle("GET /accounts/{externalId}/portfolio", requireAuth(portfolio.GetPortfolio(services)))
+	mux.Handle("GET /accounts/{externalId}/orders", requireAuth(trade.ListOrders(services)))
 }
 
 

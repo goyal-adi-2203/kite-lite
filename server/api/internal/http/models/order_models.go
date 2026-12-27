@@ -31,3 +31,28 @@ type OrderResponse struct {
     Order     OrderDTO     `json:"order"`
     Execution ExecutionDTO `json:"execution"`
 }
+
+type OrderHistoryItemDTO struct {
+	ClientOrderID  string  `json:"client_order_id"`
+	InstrumentID   uint64  `json:"instrument_id"`
+	Side           string  `json:"side"`
+	OrderType      string  `json:"order_type"`
+	Quantity       string  `json:"quantity"`
+	LimitPrice     *string `json:"limit_price"`
+	Status         string  `json:"status"`
+	ExecutionVenue string  `json:"execution_venue"`
+	SubmittedAt    *string `json:"submitted_at"`
+	TerminalAt     *string `json:"terminal_at"`
+	CreatedAt      string  `json:"created_at"`
+}
+
+type OrderHistoryPaginationDTO struct {
+	Page     int64 `json:"page"`
+	PageSize int64 `json:"page_size"`
+	HasMore  bool  `json:"has_more"`
+}
+
+type OrderHistoryResponse struct {
+	Orders     []OrderHistoryItemDTO       `json:"orders"`
+	Pagination OrderHistoryPaginationDTO `json:"pagination"`
+}
