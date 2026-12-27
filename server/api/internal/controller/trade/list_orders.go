@@ -43,6 +43,7 @@ func ListOrders(services *service.Services) http.HandlerFunc {
 		if err != nil {
 			slog.ErrorContext(r.Context(), "verify order-history account", "error", err)
 			utils.WriteJSONError(w, http.StatusInternalServerError, "could not verify account")
+			return 
 		}
 
 		page, err := parsePositivePageParam(r, "page", 1)
