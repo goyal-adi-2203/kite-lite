@@ -16,6 +16,7 @@ import (
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/account"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/auth"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/email"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/instrument"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/portfolio"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/storage/mysql"
@@ -65,6 +66,7 @@ func run() error {
 	tradingService := trade.NewTradingService(database, orderRepo, instrumentRepo)
 	portfolioService := portfolio.NewPortfolioService(database, portfolioRepo)
 	accountService := account.NewAccountService(accountRepo)
+	instrumentService := instrument.NewInstrumentService(database, instrumentRepo)
 
 	emailService, err := email.NewSMTPEmailService()
 	if err != nil {
@@ -91,6 +93,7 @@ func run() error {
 		PortfolioService: portfolioService,
 		AccountService:   accountService,
 		AuthService:      authService,
+		InstrumentService: instrumentService,
 	}
 
 	handler, err := apihttp.NewHandler(&services)
