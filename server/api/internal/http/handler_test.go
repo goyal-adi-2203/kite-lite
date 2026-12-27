@@ -12,6 +12,7 @@ import (
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/instrument"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/portfolio"
 	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/trade"
+	"github.com/goyal-adi-2203/kite-lite/server/api/internal/service/watchlist"
 )
 
 func TestHealthz(t *testing.T) {
@@ -24,6 +25,7 @@ func TestHealthz(t *testing.T) {
 		AccountService:   account.NewAccountService(nil),
 		AuthService:      auth.NewAuthService(nil, nil, nil, nil, nil),
 		InstrumentService: instrument.NewInstrumentService(nil, nil),
+		WatchlistService: watchlist.NewWatchlistService(nil),
 	})
 	if err != nil {
 		t.Fatalf("NewHandler() error: %v", err)

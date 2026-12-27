@@ -78,10 +78,3 @@ type Position struct {
 	UpdatedAt    time.Time        `db:"updated_at"`
 }
 
-type Watchlist struct {
-	Id           uint64    `db:"id"`
-	AccountId    uint64    `db:"account_id"`
-	InstrumentId uint64    `db:"instrument_id"`
-	CreatedAt    time.Time `db:"created_at"`
-	UpdatedAt    time.Time `db:"updated_at"`
-}
