@@ -5,6 +5,19 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+const (
+	DefaultOrderPageSize int64 = 20
+	MaxOrderPageSize     int64 = 50
+)
+
+
+type OrderHistoryPage struct {
+	Orders   []*domain.Order
+	Page     int64
+	PageSize int64
+	HasMore  bool
+}
+
 type PlaceMarketOrderInput struct {
 	AccountID      uint64
 	Account        *domain.Account
