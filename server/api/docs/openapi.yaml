@@ -171,6 +171,31 @@ components:
         created_at:
           type: string
           format: date-time
+    Instrument:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: uint64
+        exchange:
+          type: string
+        symbol:
+          type: string
+        name:
+          type: string
+          nullable: true
+        currency:
+          type: string
+    InstrumentSearchEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            instruments:
+              type: array
+              items:
+                $ref: '#/components/schemas/Instrument'
     PlaceOrderRequest:
       type: object
       required: [instrument_id, side, order_type, quantity, client_order_id]
@@ -196,6 +221,62 @@ paths:
       responses:
         '200':
           description: API is healthy
+  /instruments:
+    get:
+      tags: [Instruments]
+      summary: Search active instruments
+      description: >-
+        Searches active instruments by a case-insensitive substring of symbol
+        or name. The query is trimmed before validation and must contain 2 to
+        64 Unicode characters. Results are ordered by symbol and limited to 10.
+        No quote or price data is returned.
+      security:
+        - AccessCookie: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Search text; leading and trailing whitespace is ignored.
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 64
+          example: rel
+      responses:
+        '200':
+          description: Matching active instruments; an empty search returns an empty array
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstrumentSearchEnvelope'
+              example:
+                data:
+                  instruments:
+                    - id: 1
+                      exchange: NSE
+                      symbol: RELIANCE
+                      name: Reliance Industries Limited
+                      currency: INR
+        '400':
+          description: Missing or invalid search query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: q must contain between 2 and 64 characters
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Instrument search failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /auth/signup:
     post:
       tags: [Authentication]

@@ -61,6 +61,7 @@ The Swagger UI supports cookie-based authenticated requests. Sign in through
 - **Authentication:** signup, sign-in, refresh, logout, password reset, and email verification
 - **Users:** `GET /me`
 - **Accounts:** list owned accounts and get one owned account
+- **Instruments:** search active instruments by symbol or name
 - **Trading:** place simulated market BUY/SELL orders
 - **Portfolio:** get available cash and open positions
 
@@ -285,6 +286,43 @@ request still checks that the authenticated user owns the external ID.
 ```
 
 `GET /accounts/{externalId}` returns a single account object in `data`.
+
+## Instruments
+
+`GET /instruments?q={query}`
+
+Requires the access cookie. Searches active instruments by a
+case-insensitive substring of the symbol or name. The query is trimmed and
+must contain 2-64 Unicode characters. Results are ordered by symbol and limited
+to 10. This endpoint returns instrument details only; it does not provide
+quotes or prices.
+
+Example:
+
+```http
+GET /instruments?q=rel
+```
+
+Returns `200 OK`:
+
+```json
+{
+  "data": {
+    "instruments": [
+      {
+        "id": 1,
+        "exchange": "NSE",
+        "symbol": "RELIANCE",
+        "name": "Reliance Industries Limited",
+        "currency": "INR"
+      }
+    ]
+  }
+}
+```
+
+No matches return `200 OK` with `"instruments": []`. Invalid or missing queries
+return `400 Bad Request`; unauthenticated requests return `401 Unauthorized`.
 
 ## Orders
 
