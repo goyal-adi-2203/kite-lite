@@ -13,11 +13,6 @@ export function getNavigationItems(
 		...(externalId
 			? [
 			{
-				label: "Accounts",
-				path: `/accounts/${externalId}`,
-				icon: "account_balance_wallet",
-			},
-			{
 				label: "Trade",
 				path: `/accounts/${externalId}/trade`,
 				icon: "candlestick_chart",
@@ -26,6 +21,16 @@ export function getNavigationItems(
 				label: "Portfolio",
 				path: `/accounts/${externalId}/portfolio`,
 				icon: "pie_chart",
+			},
+			{
+				label: "Orders",
+				path: `/accounts/${externalId}/orders`,
+				icon: "receipt_long",
+			},
+			{
+				label: "Watchlist",
+				path: `/accounts/${externalId}/watchlist`,
+				icon: "bookmark",
 			},
 			]
 			: []),

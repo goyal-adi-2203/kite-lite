@@ -7,10 +7,10 @@ import ForgotPasswordPage from "../../features/auth/ForgotPasswordPage";
 import ResetPasswordPage from "../../features/auth/ResetPasswordPage";
 import VerifyEmailPage from "../../features/auth/VerifyEmailPage";
 import DashboardPage from "../../features/profile/DashboardPage";
-import AccountPage from "../../features/account/AccountPage";
 import PortfolioPage from "../../features/portfolio/PortfolioPage";
 import TradePage from "../../features/trade/TradePage";
 import ProfilePage from "../../features/profile/ProfilePage";
+import PlaceholderPage from "../../features/placeholder/PlaceholderPage";
 import RequireAuth from "./RequireAuth";
 import PublicOnly from "./PublicOnly";
 
@@ -34,7 +34,7 @@ export default function AppRoutes() {
 					<Route path="/dashboard" element={<DashboardPage />} />
 					<Route
 						path="/accounts/:externalId"
-						element={<AccountPage />}
+						element={<Navigate to="/profile" replace />}
 					/>
 					<Route
 						path="/accounts/:externalId/portfolio"
@@ -43,6 +43,24 @@ export default function AppRoutes() {
 					<Route
 						path="/accounts/:externalId/trade"
 						element={<TradePage />}
+					/>
+					<Route
+						path="/accounts/:externalId/orders"
+						element={
+							<PlaceholderPage
+								title="Orders"
+								description="Review your account's simulated order history."
+							/>
+						}
+					/>
+					<Route
+						path="/accounts/:externalId/watchlist"
+						element={
+							<PlaceholderPage
+								title="Watchlist"
+								description="Manage instruments saved for quick trading."
+							/>
+						}
 					/>
 					<Route path="/profile" element={<ProfilePage />} />
 					<Route path="/profile/:userId" element={<ProfilePage />} />

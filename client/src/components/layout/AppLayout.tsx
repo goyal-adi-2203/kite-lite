@@ -5,7 +5,6 @@ import {
 	useMatch,
 	useNavigate,
 } from "react-router-dom";
-import AccountSelector from "../account/AccountSelector";
 import { useState } from "react";
 import { getNavigationItems } from "./navigation";
 import { AccountExternalIdProvider } from "../../lib/context/accountExternalIdContext";
@@ -14,19 +13,23 @@ import {
 	IconButton,
 	Toolbar,
 	Box,
-	Drawer,
 	BottomNavigation,
 	BottomNavigationAction,
 	Alert,
-	Button,
 	CircularProgress,
+	Menu,
+	MenuItem,
+	Divider,
+	ListSubheader,
+	Avatar,
+	Typography,
 	Snackbar,
-	Tooltip,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
-import CloseIcon from "@mui/icons-material/Close";
-import MenuIcon from "@mui/icons-material/Menu";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import ThemeToggle from "../ui/ThemeToggle";
 import { useAccountsQuery } from "../../features/account/queries";
 import { useAuth } from "../../lib/auth/useAuth";
@@ -41,9 +44,10 @@ export default function AppLayout() {
 		string | null
 	>(null);
 
-	const [sidebarExpanded, setSidebarExpanded] = useState(true);
 	const [logoutPending, setLogoutPending] = useState(false);
 	const [logoutError, setLogoutError] = useState("");
+	const [profileMenuAnchor, setProfileMenuAnchor] =
+		useState<HTMLElement | null>(null);
 
 	const accounts = accountsQuery.data ?? [];
 	const routeExternalId = accountRoute?.params.externalId ?? null;
@@ -100,58 +104,21 @@ export default function AppLayout() {
 				}}
 			>
 				<Toolbar>
-					<IconButton
-						sx={{
-							display: { xs: "none", md: "inline-flex" },
-							mr: 1,
-						}}
-						color="inherit"
-						onClick={() =>
-							setSidebarExpanded((expanded) => !expanded)
-						}
-						aria-label={
-							sidebarExpanded
-								? "Collapse sidebar"
-								: "Expand sidebar"
-						}
-						aria-expanded={sidebarExpanded}
-					>
-						<Box sx={{ display: "grid", placeItems: "center" }}>
-							<MenuIcon
-								aria-hidden="true"
-								sx={{
-									gridArea: "1 / 1",
-									opacity: sidebarExpanded ? 0 : 1,
-									transform: sidebarExpanded
-										? "rotate(-90deg) scale(0.7)"
-										: "none",
-									transition:
-										"opacity 180ms ease, transform 180ms ease",
-								}}
-							/>
-							<CloseIcon
-								aria-hidden="true"
-								sx={{
-									gridArea: "1 / 1",
-									opacity: sidebarExpanded ? 1 : 0,
-									transform: sidebarExpanded
-										? "none"
-										: "rotate(90deg) scale(0.7)",
-									transition:
-										"opacity 180ms ease, transform 180ms ease",
-								}}
-							/>
-						</Box>
-					</IconButton>
 					<Box
+						component={NavLink}
+						to="/dashboard"
 						sx={{
-							flexGrow: 1,
+							flexGrow: { xs: 1, md: 0 },
 							minWidth: 0,
 							display: "flex",
 							alignItems: "center",
 							gap: 1,
 							fontWeight: 700,
+							mr: { xs: 0, md: 2 },
+							color: "inherit",
+							textDecoration: "none",
 						}}
+						aria-label="Go to Dashboard"
 					>
 						<Box
 							component="img"
@@ -162,155 +129,204 @@ export default function AppLayout() {
 						<span>Kite Lite</span>
 					</Box>
 					<Box
+						component="nav"
+						aria-label="Primary navigation"
 						sx={{
-							display: { xs: "block", md: "none" },
-							width: { xs: 136, sm: 180 },
-							flexShrink: 0,
-							mr: 1,
+							display: { xs: "none", md: "flex" },
+							flexGrow: 1,
+							alignItems: "center",
+							gap: 0.5,
+							minWidth: 0,
 						}}
 					>
-						<AccountSelector
-							accounts={accounts}
-							externalId={selectedExternalId}
-							loading={accountsQuery.isPending}
-							error={accountsQuery.error}
-							onRetry={() => void accountsQuery.refetch()}
-							onChange={handleAccountChange}
-						/>
+						{navigationItems.map((item) => (
+							<NavLink
+								key={item.path}
+								to={item.path}
+								end
+								style={({ isActive }) => ({
+									display: "flex",
+									alignItems: "center",
+									minHeight: 40,
+									padding: "8px 10px",
+									borderRadius: 8,
+									textDecoration: "none",
+									color: isActive
+										? theme.palette.primary.main
+										: "inherit",
+									backgroundColor: isActive
+										? alpha(theme.palette.primary.main, 0.16)
+										: "transparent",
+									fontWeight: isActive ? 700 : 500,
+									whiteSpace: "nowrap",
+								})}
+							>
+								<span
+									className="material-symbols-outlined align-middle mr-1"
+									aria-hidden="true"
+									style={{ fontSize: 20 }}
+								>
+									{item.icon}
+								</span>
+								<span>{item.label}</span>
+							</NavLink>
+						))}
 					</Box>
-					<Box sx={{ display: { xs: "none", md: "block" }, mr: 1 }}>
-						<AccountSelector
-							accounts={accounts}
-							externalId={selectedExternalId}
-							loading={accountsQuery.isPending}
-							error={accountsQuery.error}
-							onRetry={() => void accountsQuery.refetch()}
-							onChange={handleAccountChange}
-						/>
-					</Box>
-					<ThemeToggle />
-				</Toolbar>
-			</AppBar>
-
-			<div className="md:flex md:min-h-[calc(100vh-57px)]">
-				<Drawer
-					variant="permanent"
-					sx={{
-						display: { xs: "none", md: "block" },
-						width: sidebarExpanded ? 240 : 72,
-						flexShrink: 0,
-						overflow: "hidden",
-						transition: "width 220ms ease",
-						"& .MuiDrawer-paper": {
-							width: sidebarExpanded ? 240 : 72,
-							position: "relative",
-							overflowX: "hidden",
-							borderRightColor: "divider",
-							transition: "width 220ms ease",
-						},
-					}}
-				>
 					<Box
 						sx={{
 							display: "flex",
-							flexDirection: "column",
-							height: "100%",
+							alignItems: "center",
+							gap: 0.5,
 						}}
 					>
-						<nav
-							className={
-								sidebarExpanded ? "space-y-1 p-3" : "space-y-1 p-2"
+						<ThemeToggle />
+						<IconButton
+							aria-label="Open profile and account menu"
+							aria-controls={
+								profileMenuAnchor ? "profile-account-menu" : undefined
 							}
+							aria-haspopup="menu"
+							aria-expanded={
+								profileMenuAnchor ? "true" : undefined
+							}
+							onClick={(event) =>
+								setProfileMenuAnchor(event.currentTarget)
+							}
+							color="inherit"
 						>
-							{navigationItems?.map((v) => {
-								return (
-									<NavLink
-										key={v.path}
-										to={v.path}
-										end
-										aria-label={v.label}
-										title={
-											sidebarExpanded ? undefined : v.label
-										}
-										className={
-											sidebarExpanded
-												? "flex min-h-11 items-center rounded-md px-3 py-2"
-												: "flex min-h-11 items-center justify-center rounded-md px-0 py-2"
-										}
-										style={({ isActive }) => ({
-											backgroundColor: isActive
-												? alpha(theme.palette.primary.main, 0.16)
-												: "transparent",
-											color: isActive
-												? theme.palette.primary.main
-												: "inherit",
-											textDecoration: "none",
-											fontWeight: isActive ? 700 : 400,
-											boxShadow: isActive
-												? `inset 3px 0 0 ${theme.palette.primary.main}`
-												: "none",
-											transition:
-												"background-color 160ms ease, color 160ms ease, box-shadow 160ms ease",
-										})}
-									>
-										<span
-											className={`material-symbols-outlined align-middle${sidebarExpanded ? " mr-2" : ""}`}
-											aria-hidden="true"
-										>
-											{v.icon}
-										</span>
-										{sidebarExpanded && <span>{v.label}</span>}
-									</NavLink>
-								);
-							})}
-						</nav>
-						<Box
-							sx={{
-								mt: "auto",
-								p: sidebarExpanded ? 1.5 : 1,
-								borderTop: 1,
-								borderColor: "divider",
+							<Avatar
+								sx={{
+									width: 32,
+									height: 32,
+									bgcolor: "primary.main",
+									fontSize: 14,
+								}}
+							>
+								{user?.email?.charAt(0).toUpperCase() ?? "U"}
+							</Avatar>
+						</IconButton>
+					</Box>
+				</Toolbar>
+			</AppBar>
+
+			<Menu
+				id="profile-account-menu"
+				anchorEl={profileMenuAnchor}
+				open={Boolean(profileMenuAnchor)}
+				onClose={() => setProfileMenuAnchor(null)}
+				anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+				transformOrigin={{ vertical: "top", horizontal: "right" }}
+				slotProps={{
+					paper: {
+						sx: {
+							width: 280,
+							mt: 1,
+						},
+					},
+				}}
+			>
+				<Box sx={{ px: 2, py: 1.25 }}>
+					<Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+						{user?.email ?? "Account"}
+					</Typography>
+					<Typography variant="caption" color="text.secondary">
+						Selected: {selectedExternalId ?? "No account"}
+					</Typography>
+				</Box>
+
+				<Divider />
+
+				<MenuItem
+					onClick={() => {
+						setProfileMenuAnchor(null);
+						navigate(
+							user?.id === null || user?.id === undefined
+								? "/profile"
+								: `/profile/${user.id}`,
+						);
+					}}
+				>
+					<PersonOutlineOutlinedIcon fontSize="small" sx={{ mr: 1.5 }} />
+					Profile
+				</MenuItem>
+
+				<ListSubheader sx={{ lineHeight: "32px" }}>
+					Accounts
+				</ListSubheader>
+
+				{accountsQuery.isPending && (
+					<MenuItem disabled>
+						<CircularProgress size={16} sx={{ mr: 1.5 }} />
+						Loading accounts
+					</MenuItem>
+				)}
+
+				{accountsQuery.isError && (
+					<MenuItem
+						onClick={() => {
+							void accountsQuery.refetch();
+						}}
+					>
+						Couldn’t load accounts — retry
+					</MenuItem>
+				)}
+
+				{accounts.map((account) => {
+					const isSelected = account.externalId === selectedExternalId;
+					return (
+						<MenuItem
+							key={account.externalId}
+							selected={isSelected}
+							onClick={() => {
+								setProfileMenuAnchor(null);
+								handleAccountChange(account.externalId);
 							}}
 						>
-							<Tooltip title={sidebarExpanded ? "" : "Log out"}>
-								<Button
-									color="error"
-									variant="outlined"
-									disabled={logoutPending}
-									onClick={() => void handleLogout()}
-									aria-label="Log out"
-									aria-busy={logoutPending}
-									sx={{
-										width: "100%",
-										minWidth: 0,
-										display: "flex",
-										alignItems: "center",
-										gap: sidebarExpanded ? 1 : 0,
-										justifyContent: sidebarExpanded
-											? "flex-start"
-											: "center",
-										px: sidebarExpanded ? 1.5 : 0,
-									}}
-								>
-									{logoutPending ? (
-										<CircularProgress size={18} color="inherit" />
-									) : (
-										<LogoutOutlinedIcon />
-									)}
-									{sidebarExpanded &&
-										(logoutPending ? "Logging out…" : "Log out")}
-								</Button>
-							</Tooltip>
-						</Box>
-					</Box>
-				</Drawer>
+							<AccountBalanceWalletOutlinedIcon
+								fontSize="small"
+								sx={{ mr: 1.5 }}
+							/>
+							<Typography
+								variant="body2"
+								sx={{ flexGrow: 1, overflowWrap: "anywhere" }}
+							>
+								{account.externalId}
+							</Typography>
+							{isSelected && (
+								<CheckCircleOutlinedIcon
+									fontSize="small"
+									color="success"
+								/>
+							)}
+						</MenuItem>
+					);
+				})}
 
-				<main className="min-w-0 flex-1 pb-16 md:pb-0">
-					<AccountExternalIdProvider externalId={selectedExternalId}>
-						<Outlet />
-					</AccountExternalIdProvider>
-				</main>
-			</div>
+				<Divider />
+
+				<MenuItem
+					disabled={logoutPending}
+					onClick={() => {
+						setProfileMenuAnchor(null);
+						void handleLogout();
+					}}
+				>
+					<LogoutOutlinedIcon
+						fontSize="small"
+						color="error"
+						sx={{ mr: 1.5 }}
+					/>
+					<Typography variant="body2" color="error">
+						{logoutPending ? "Logging out…" : "Log out"}
+					</Typography>
+				</MenuItem>
+			</Menu>
+
+			<main className="h-[calc(100vh-57px)] min-w-0 overflow-y-auto pb-16 md:pb-0">
+				<AccountExternalIdProvider externalId={selectedExternalId}>
+					<Outlet />
+				</AccountExternalIdProvider>
+			</main>
 
 			<BottomNavigation
 				showLabels
