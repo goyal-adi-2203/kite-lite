@@ -9,12 +9,22 @@ import {
 	Box,
 	CircularProgress,
 	Dialog,
+	DialogActions,
 	DialogContent,
+	DialogTitle,
+	IconButton,
+	InputAdornment,
 	List,
 	ListItemButton,
+	Stack,
 	Typography,
 } from "@mui/material";
 import { TextField } from "../../components/ui/TextField";
+import { Button } from "../../components/ui/Button";
+import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
+import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
+import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
 
 type InstrumentPickerProps = {
 	value: string;
@@ -46,6 +56,7 @@ export default function InstrumentPicker({
 	const search = useInstrumentSearch(debouncedQuery);
 	const results = search.data ?? [];
 	const canSearch = debouncedQuery.trim().length >= 2;
+	const hasSelectedInstrument = selected !== null && value !== "";
 
 	useEffect(() => {
 		if (value === "") {
@@ -141,6 +152,7 @@ export default function InstrumentPicker({
 			<TextField
 				id={inputId}
 				label="Instrument"
+				placeholder="Click to search instruments"
 				value={query}
 				onClick={openPickerDialog}
 				onKeyDown={(event) => {
@@ -155,7 +167,41 @@ export default function InstrumentPicker({
 				}
 				fullWidth
 				slotProps={{
+					input: hasSelectedInstrument
+						? {
+								startAdornment: (
+									<InputAdornment position="start">
+										<CheckCircleOutlinedIcon
+											fontSize="small"
+											color="success"
+										/>
+									</InputAdornment>
+								),
+								endAdornment: (
+									<InputAdornment position="end">
+										<IconButton
+											aria-label="Open instrument search"
+											edge="end"
+											size="small"
+											onClick={openPickerDialog}
+										>
+											<SwapHorizOutlinedIcon fontSize="small" />
+										</IconButton>
+									</InputAdornment>
+								),
+							}
+						: {
+								startAdornment: (
+									<InputAdornment position="start">
+										<SearchOutlinedIcon
+											fontSize="small"
+											color="action"
+										/>
+									</InputAdornment>
+								),
+							},
 					htmlInput: {
+						"aria-label": "Instrument",
 						role: "combobox",
 						"aria-autocomplete": "list",
 						"aria-expanded": dialogOpen,
@@ -165,6 +211,11 @@ export default function InstrumentPicker({
 								? `${listId}-${activeIndex}`
 								: undefined,
 						readOnly: true,
+						style: {
+							textOverflow: "ellipsis",
+							overflow: "hidden",
+							whiteSpace: "nowrap",
+						},
 					},
 				}}
 			/>
@@ -173,16 +224,78 @@ export default function InstrumentPicker({
 				onClose={closePickerDialog}
 				fullWidth
 				maxWidth="sm"
+				slotProps={{
+					paper: {
+						sx: {
+							border: 1,
+							borderColor: "divider",
+							boxShadow: 24,
+							overflow: "hidden",
+						},
+					},
+				}}
 			>
-				<DialogContent sx={{ p: 1 }}>
+				<DialogTitle
+					sx={{
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "space-between",
+						py: 1.5,
+					}}
+				>
+					<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+						<SearchOutlinedIcon color="primary" />
+						<Typography component="span" variant="h6" sx={{ fontWeight: 700 }}>
+							Search instrument
+						</Typography>
+					</Stack>
+					<IconButton
+						aria-label="Close instrument search"
+						onClick={closePickerDialog}
+						size="small"
+					>
+						<CloseOutlinedIcon />
+					</IconButton>
+				</DialogTitle>
+				<DialogContent sx={{ px: 2, pt: 1, pb: 1.5 }}>
+					<Typography
+						component="label"
+						htmlFor={`${inputId}-dialog-search`}
+						variant="body2"
+						sx={{
+							display: "block",
+							mb: 1,
+							fontWeight: 700,
+							color: "text.primary",
+						}}
+					>
+						Search instruments
+					</Typography>
 					<TextField
 						autoFocus
-						label="Search instruments"
+						id={`${inputId}-dialog-search`}
+						label=""
+						placeholder="Symbol or company name"
 						value={query}
 						onChange={(event) => handleInputChange(event.target.value)}
+						helperText="Search by symbol or name. Use at least 2 characters."
 						fullWidth
 						slotProps={{
+							formHelperText: {
+								sx: { mt: 0.75, mb: 0 },
+							},
+							input: {
+								startAdornment: (
+									<InputAdornment position="start">
+										<SearchOutlinedIcon
+											fontSize="small"
+											color="action"
+										/>
+									</InputAdornment>
+								),
+							},
 							htmlInput: {
+								"aria-label": "Search instruments",
 								role: "combobox",
 								"aria-autocomplete": "list",
 								"aria-expanded": true,
@@ -210,13 +323,25 @@ export default function InstrumentPicker({
 							sx={{ mt: 1 }}
 						>
 							{search.isPending && (
-								<Box role="status" aria-live="polite">
+								<Stack
+									direction="row"
+									spacing={1.5}
+									sx={{
+										alignItems: "center",
+										justifyContent: "center",
+										minHeight: 72,
+									}}
+									role="status"
+									aria-live="polite"
+								>
 									<CircularProgress
 										size={20}
 										aria-label="Loading instruments"
 									/>
-									<Typography>Searching instruments…</Typography>
-								</Box>
+									<Typography color="text.secondary">
+										Searching instruments…
+									</Typography>
+								</Stack>
 							)}
 
 							{search.isError && (
@@ -245,6 +370,18 @@ export default function InstrumentPicker({
 												tabIndex={-1}
 												selected={activeIndex === idx}
 												aria-selected={activeIndex === idx}
+												sx={{
+													borderRadius: 1.5,
+													mb: 0.5,
+													px: 1.5,
+													py: 1.25,
+													"&.Mui-selected": {
+														bgcolor: "action.selected",
+													},
+													"&.Mui-selected:hover": {
+														bgcolor: "action.selected",
+													},
+												}}
 												onMouseEnter={() =>
 													setActiveIndex(idx)
 												}
@@ -252,18 +389,31 @@ export default function InstrumentPicker({
 													selectInstrument(ins)
 												}
 											>
-												<Box>
-													<Typography component="span">
+												<Stack spacing={0.25} sx={{ minWidth: 0 }}>
+													<Typography
+														component="span"
+														sx={{
+															fontWeight: 700,
+															letterSpacing: "0.02em",
+														}}
+													>
 														{ins.symbol}
 													</Typography>
-													<Typography component="span">
+													<Typography
+														component="span"
+														variant="body2"
+														color="text.secondary"
+														sx={{
+															overflowWrap: "anywhere",
+														}}
+													>
 														{ins.name ?? ins.exchange}
 														{" · "}
 														{ins.exchange}
 														{" · "}
 														{ins.currency}
 													</Typography>
-												</Box>
+												</Stack>
 											</ListItemButton>
 										))}
 									</List>
@@ -271,6 +421,15 @@ export default function InstrumentPicker({
 						</Box>
 					)}
 				</DialogContent>
+				<DialogActions sx={{ px: 2, pb: 2 }}>
+					<Button
+						variant="text"
+						color="inherit"
+						onClick={closePickerDialog}
+					>
+						Close
+					</Button>
+				</DialogActions>
 			</Dialog>
 		</Box>
 	);

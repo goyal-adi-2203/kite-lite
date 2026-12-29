@@ -40,7 +40,6 @@ export default function TradePage() {
 					externalId={externalId}
 					initialInstrument={initialInstrument}
 				/>
-                
 			) : (
 				<Alert severity="error" role="alert">
 					An account must be selected before placing an order.
