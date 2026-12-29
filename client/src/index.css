@@ -11,6 +11,15 @@ body {
     min-width: 320px;
 }
 
+@media (min-width: 768px) {
+    html,
+    body,
+    #root {
+        height: 100%;
+        overflow: hidden;
+    }
+}
+
 :focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 2px;

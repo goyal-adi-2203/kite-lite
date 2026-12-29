@@ -49,8 +49,9 @@ export default function PortfolioPage() {
 		<PageShell
 			title="Portfolio"
 			description="Review positions held in your simulated account."
+			maxWidth={1100}
 		>
-			<Card variant="outlined" sx={{ mt: 3, maxWidth: 1100 }}>
+			<Card variant="outlined" sx={{ mt: 3, maxWidth: 1100, mx: "auto" }}>
 				<CardContent sx={{ p: { xs: 2, sm: 3 } }}>
 					<Stack
 						direction="row"
@@ -101,7 +102,7 @@ export default function PortfolioPage() {
 				</CardContent>
 			</Card>
 
-			<Stack spacing={1.5} sx={{ mt: 4, maxWidth: 1100 }}>
+			<Stack spacing={1.5} sx={{ mt: 4, maxWidth: 1100, mx: "auto" }}>
 				<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
 					<ShowChartOutlinedIcon color="primary" />
 					<Typography variant="h6" sx={{ fontWeight: 650 }}>

@@ -34,6 +34,7 @@ export default function TradePage() {
 		<PageShell
 			title="Trade"
 			description="Place simulated market orders in your selected account."
+			maxWidth={760}
 		>
 			{externalId ? (
 				<MarketOrderForm
