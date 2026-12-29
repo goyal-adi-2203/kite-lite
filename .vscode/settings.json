@@ -1,0 +1,5 @@
+{
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    "Never add a Co-authored-by trailer or any AI co-author attribution to commit messages."
+  ]
+}
