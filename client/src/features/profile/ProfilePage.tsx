@@ -13,11 +13,17 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import DevicesOutlinedIcon from "@mui/icons-material/DevicesOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PageShell from "../PageShell";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
+import { FeedbackState } from "../../components/ui/FeedbackState";
 import { getLogoutErrorMessage } from "../../lib/api/error";
 import { useAuth } from "../../lib/auth/useAuth";
+import { useSelectedAccountExternalId } from "../../lib/context/accountExternalIdContext";
+import { useAccountQuery } from "../account/queries";
+import { AccountDetail } from "../account/AccountDetail";
 
 export default function ProfilePage() {
 	const navigate = useNavigate();
@@ -28,6 +34,18 @@ export default function ProfilePage() {
 	>(null);
 	const [logoutAllDialogOpen, setLogoutAllDialogOpen] = useState(false);
 	const [errorMessage, setErrorMessage] = useState("");
+	const selectedExternalId = useSelectedAccountExternalId();
+	const accountQuery = useAccountQuery(selectedExternalId ?? undefined);
+
+	function formatAccountCreated(value: string): string {
+		const date = new Date(value);
+		if (Number.isNaN(date.getTime())) return "Unavailable";
+		return new Intl.DateTimeFormat(undefined, {
+			day: "numeric",
+			month: "short",
+			year: "numeric",
+		}).format(date);
+	}
 
 	async function handleLogout(allSessions: boolean) {
 		setErrorMessage("");
@@ -59,8 +77,9 @@ export default function ProfilePage() {
 		<PageShell
 			title="Profile"
 			description="Manage your account details and active sessions."
+			maxWidth={760}
 		>
-			<Stack spacing={2.5} sx={{ mt: 3, maxWidth: 760 }}>
+			<Stack spacing={2.5} sx={{ mt: 3, maxWidth: 760, mx: "auto" }}>
 				{user && !user.emailVerified && (
 					<Alert
 						severity="warning"
@@ -202,6 +221,113 @@ export default function ProfilePage() {
 								/>
 							</Box>
 						</Box>
+					</CardContent>
+				</Card>
+
+				<Card variant="outlined">
+					<CardContent
+						sx={{
+							p: { xs: 2, sm: 3 },
+							"&:last-child": { pb: { xs: 2, sm: 3 } },
+						}}
+					>
+						<Stack
+							direction={{ xs: "column", sm: "row" }}
+							spacing={2}
+							sx={{
+								alignItems: { xs: "flex-start", sm: "center" },
+								justifyContent: "space-between",
+							}}
+						>
+							<Stack
+								direction="row"
+								spacing={1.5}
+								sx={{ alignItems: "center" }}
+							>
+								<Box
+									sx={{
+										display: "grid",
+										placeItems: "center",
+										width: 48,
+										height: 48,
+										borderRadius: 2,
+										color: "primary.main",
+										bgcolor: "action.hover",
+									}}
+								>
+									<AccountBalanceWalletOutlinedIcon />
+								</Box>
+								<Box sx={{ minWidth: 0 }}>
+									<Typography variant="overline" color="text.secondary">
+										SELECTED ACCOUNT
+									</Typography>
+									<Typography
+										variant="h6"
+										sx={{
+											fontWeight: 650,
+											overflowWrap: "anywhere",
+										}}
+									>
+										{selectedExternalId ?? "No account selected"}
+									</Typography>
+								</Box>
+							</Stack>
+
+							{accountQuery.data && (
+								<Chip
+									label={accountQuery.data.status}
+									color={
+										accountQuery.data.status === "ACTIVE"
+											? "success"
+											: "error"
+									}
+									variant="outlined"
+									size="small"
+								/>
+							)}
+						</Stack>
+
+						<Divider sx={{ my: 2.5 }} />
+
+						{!selectedExternalId ? (
+							<FeedbackState
+								status="empty"
+								message="Select an account from the profile menu."
+							/>
+						) : accountQuery.isPending ? (
+							<FeedbackState
+								status="loading"
+								message="Loading account…"
+							/>
+						) : accountQuery.isError ? (
+							<FeedbackState
+								status="error"
+								message="Could not load account details."
+								onRetry={() => void accountQuery.refetch()}
+							/>
+						) : (
+							<Box
+								sx={{
+									display: "grid",
+									gridTemplateColumns: {
+										xs: "1fr",
+										sm: "1fr 1fr",
+									},
+									gap: 2,
+								}}
+							>
+								<AccountDetail
+									icon={<PaymentsOutlinedIcon fontSize="small" />}
+									label="Available balance"
+									value={`${accountQuery.data.availableBalance} ${accountQuery.data.currency}`}
+								/>
+								<AccountDetail
+									icon={<CalendarMonthOutlinedIcon fontSize="small" />}
+									label="Account created"
+									value={formatAccountCreated(accountQuery.data.createdAt)}
+								/>
+							</Box>
+						)}
 					</CardContent>
 				</Card>
 
