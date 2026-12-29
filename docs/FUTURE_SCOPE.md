@@ -19,6 +19,10 @@
 
 ## Trading and Market Data
 
+- **Market Data Architecture** — See
+  [`MARKET_DATA_DESIGN.md`](./MARKET_DATA_DESIGN.md) for the dual-source
+  Finnhub/NSE design, candle aggregation, FX handling, database currency
+  model, and Go-to-browser streaming plan.
 - **Live Quote Integration** — Normalize quotes and preserve provider, timestamp, and freshness metadata.
 - **Quote Caching** — Cache instruments and active quotes in Redis.
 - **Real-Time Updates** — Add WebSocket or SSE quote streaming.
