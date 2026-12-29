@@ -5,10 +5,11 @@ type PageShellProps = {
     title: string
     description?: string
     children?: ReactNode
+    maxWidth?: number
 };
 
 export default function PageShell({
-    title, description, children
+    title, description, children, maxWidth = 1280
 }: PageShellProps) {
   return (
     <Box
@@ -16,11 +17,11 @@ export default function PageShell({
       sx={{
         width: "100%",
         minWidth: 0,
-        minHeight: "100%",
         boxSizing: "border-box",
         p: { xs: 2, md: 3 },
       }}
     >
+      <Box sx={{ width: "100%", maxWidth, mx: "auto" }}>
         <Typography
           variant="h5"
           sx={{ fontWeight: 700, color: "text.primary", letterSpacing: "-0.02em" }}
@@ -33,6 +34,7 @@ export default function PageShell({
           </Typography>
         )}
         {children}
+      </Box>
     </Box>
   );
 };

@@ -110,7 +110,7 @@ export function MarketOrderForm({
 	const isPending = isSubmitting || orderMutation.isPending;
 
 	return (
-		<Card variant="outlined" sx={{ mt: 3, maxWidth: 760 }}>
+		<Card variant="outlined" sx={{ mt: 3, maxWidth: 760, mx: "auto" }}>
 			<CardContent sx={{ p: { xs: 2, sm: 3 } }}>
 				<Stack spacing={2.5}>
 					<Stack
