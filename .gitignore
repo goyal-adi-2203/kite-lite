@@ -1,5 +1,6 @@
 .env
 api.exe
+frontend-phases.md
 temp.*
 tmp/
 docs/implementation-phases
