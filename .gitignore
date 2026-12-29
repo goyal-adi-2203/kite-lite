@@ -1,4 +1,6 @@
 .env
 api.exe
-frontend-phases.md
-temp.txt
+temp.*
+tmp/
+docs/implementation-phases
+remove-coauthor-commits.sh
