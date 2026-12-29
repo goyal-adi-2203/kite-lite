@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type {
+	Instrument,
 	PlaceMarketOrderRequest,
 	PlaceMarketOrderResponse,
 } from "../../lib/api/types";
@@ -30,12 +31,17 @@ import TrendingDownOutlinedIcon from "@mui/icons-material/TrendingDownOutlined";
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import { Button } from "../../components/ui/Button";
 import { TextField } from "../../components/ui/TextField";
+import InstrumentPicker from "../instrument/InstrumentPicker";
 
 type MarketOrderFormProps = {
 	externalId: string;
+	initialInstrument?: Instrument | null;
 };
 
-export function MarketOrderForm({ externalId }: MarketOrderFormProps) {
+export function MarketOrderForm({
+	externalId,
+	initialInstrument,
+}: MarketOrderFormProps) {
 	const orderMutation = usePlaceMarketOrder(externalId);
 	const [result, setResult] = useState<PlaceMarketOrderResponse | null>(null);
 	const lastAttempt = useRef<{
@@ -53,7 +59,10 @@ export function MarketOrderForm({ externalId }: MarketOrderFormProps) {
 		formState: { errors, isSubmitting },
 	} = useForm<OrderFormValues>({
 		resolver: zodResolver(orderFormSchema),
-		defaultValues: defaultOrderFormValues,
+		defaultValues: {
+			...defaultOrderFormValues,
+			instrumentId: initialInstrument ? String(initialInstrument.id) : "",
+		},
 	});
 	const selectedSide = useWatch({ control, name: "side" });
 
@@ -112,7 +121,11 @@ export function MarketOrderForm({ externalId }: MarketOrderFormProps) {
 							justifyContent: "space-between",
 						}}
 					>
-						<Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+						<Stack
+							direction="row"
+							spacing={1.5}
+							sx={{ alignItems: "center" }}
+						>
 							<Box
 								sx={{
 									display: "grid",
@@ -128,10 +141,16 @@ export function MarketOrderForm({ externalId }: MarketOrderFormProps) {
 								<ShowChartOutlinedIcon />
 							</Box>
 							<Box>
-								<Typography variant="overline" color="text.secondary">
+								<Typography
+									variant="overline"
+									color="text.secondary"
+								>
 									SIMULATED TRADING
 								</Typography>
-								<Typography variant="h6" sx={{ fontWeight: 650 }}>
+								<Typography
+									variant="h6"
+									sx={{ fontWeight: 650 }}
+								>
 									Market order
 								</Typography>
 							</Box>
@@ -141,7 +160,10 @@ export function MarketOrderForm({ externalId }: MarketOrderFormProps) {
 							label={externalId}
 							variant="outlined"
 							size="small"
-							sx={{ maxWidth: { xs: "100%", sm: "45%" }, overflowWrap: "anywhere" }}
+							sx={{
+								maxWidth: { xs: "100%", sm: "45%" },
+								overflowWrap: "anywhere",
+							}}
 						/>
 					</Stack>
 
@@ -154,8 +176,8 @@ export function MarketOrderForm({ externalId }: MarketOrderFormProps) {
 							"& .MuiAlert-icon": { color: "primary.main" },
 						}}
 					>
-						Paper trading only. The server executes market orders at a
-						fixed simulated price. No live quote is used.
+						Paper trading only. The server executes market orders at
+						a fixed simulated price. No live quote is used.
 					</Alert>
 
 					{errors.root?.server?.message && (
@@ -166,8 +188,9 @@ export function MarketOrderForm({ externalId }: MarketOrderFormProps) {
 
 					{result && (
 						<Alert severity="success" role="status">
-							{result.order.side} order for {result.execution.quantity}{" "}
-							units of instrument {result.order.instrument_id} filled at{" "}
+							{result.order.side} order for{" "}
+							{result.execution.quantity} units of instrument{" "}
+							{result.order.instrument_id} filled at{" "}
 							{result.execution.price} per unit (simulated).
 						</Alert>
 					)}
@@ -193,32 +216,47 @@ export function MarketOrderForm({ externalId }: MarketOrderFormProps) {
 									name="side"
 									control={control}
 									render={({ field }) => (
-										<ButtonGroup fullWidth aria-label="Order side">
+										<ButtonGroup
+											fullWidth
+											aria-label="Order side"
+										>
 											<Button
 												type="button"
 												color="success"
-												startIcon={<TrendingUpOutlinedIcon />}
+												startIcon={
+													<TrendingUpOutlinedIcon />
+												}
 												variant={
 													field.value === "BUY"
 														? "contained"
 														: "outlined"
 												}
-												aria-pressed={field.value === "BUY"}
-												onClick={() => field.onChange("BUY")}
+												aria-pressed={
+													field.value === "BUY"
+												}
+												onClick={() =>
+													field.onChange("BUY")
+												}
 											>
 												BUY
 											</Button>
 											<Button
 												type="button"
 												color="error"
-												startIcon={<TrendingDownOutlinedIcon />}
+												startIcon={
+													<TrendingDownOutlinedIcon />
+												}
 												variant={
 													field.value === "SELL"
 														? "contained"
 														: "outlined"
 												}
-												aria-pressed={field.value === "SELL"}
-												onClick={() => field.onChange("SELL")}
+												aria-pressed={
+													field.value === "SELL"
+												}
+												onClick={() =>
+													field.onChange("SELL")
+												}
 											>
 												SELL
 											</Button>
@@ -237,12 +275,19 @@ export function MarketOrderForm({ externalId }: MarketOrderFormProps) {
 									gap: 2,
 								}}
 							>
-								<TextField
-									{...register("instrumentId")}
-									label="Instrument ID"
-									error={errors.instrumentId?.message}
-									helperText="Enter the instrument's numeric ID."
-									slotProps={{ htmlInput: { inputMode: "numeric" } }}
+								<Controller
+									name="instrumentId"
+									control={control}
+									render={({ field }) => {
+										return (
+											<InstrumentPicker
+												value={field.value}
+                                                onChange={(v) => field.onChange(v)}
+                                                error={errors.instrumentId?.message}
+                                                initialInstrument={initialInstrument}
+											/>
+										);
+									}}
 								/>
 
 								<TextField
@@ -250,14 +295,21 @@ export function MarketOrderForm({ externalId }: MarketOrderFormProps) {
 									label="Quantity"
 									error={errors.quantity?.message}
 									helperText="Decimal quantities are supported."
-									slotProps={{ htmlInput: { inputMode: "decimal" } }}
+									slotProps={{
+										htmlInput: { inputMode: "decimal" },
+									}}
 								/>
 
 								<TextField
 									label="Order type"
 									value="MARKET"
 									disabled
-									sx={{ gridColumn: { xs: "auto", sm: "1 / -1" } }}
+									sx={{
+										gridColumn: {
+											xs: "auto",
+											sm: "1 / -1",
+										},
+									}}
 								/>
 							</Box>
 
