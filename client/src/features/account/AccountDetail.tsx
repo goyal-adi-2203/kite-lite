@@ -31,7 +31,13 @@ export function AccountDetail({
 					{label}
 				</Typography>
 				<Typography
-					sx={{ mt: 0.25, fontWeight: 600, overflowWrap: "anywhere" }}
+					variant="subtitle2"
+					sx={{
+						mt: 0.25,
+						fontWeight: 700,
+						overflowWrap: "anywhere",
+						letterSpacing: "0.01em",
+					}}
 				>
 					{value}
 				</Typography>
