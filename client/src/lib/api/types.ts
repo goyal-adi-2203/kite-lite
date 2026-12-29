@@ -40,17 +40,16 @@ export type PortfolioPosition = {
 	averageCost: string | null;
 };
 
-
 export type SignupResponse = {
-  user: PublicUserDto;
-  account_external_id: string;
+	user: PublicUserDto;
+	account_external_id: string;
 };
 
 export type RefreshResponse = {
-  data: {
-    user: PublicUserDto;
-    expires_in: number;
-  };
+	data: {
+		user: PublicUserDto;
+		expires_in: number;
+	};
 };
 
 export type AccountDto = {
@@ -84,7 +83,6 @@ export type PortfolioDto = {
 export type PortfolioResponse = {
 	portfolio: PortfolioDto;
 };
-
 
 type LegacyPortfolioPositionDto = {
 	InstrumentID: number;
@@ -134,9 +132,42 @@ export type PlaceMarketOrderResponse = {
 	execution: ExecutionDto;
 };
 
+export type PortfolioPayload =
+	| PortfolioResponse
+	| { portfolio: LegacyPortfolioDto };
 
 
-export type PortfolioPayload = PortfolioResponse | { portfolio: LegacyPortfolioDto };
+export type InstrumentDto = {
+	id: number;
+	exchange: string;
+	symbol: string;
+	name: string | null;
+	currency: string;
+};
+
+export type Instrument = {
+	id: number;
+	exchange: string;
+	symbol: string;
+	name: string | null;
+	currency: string;
+};
+
+export type InstrumentSearchResponse = {
+	instruments: InstrumentDto[];
+};
+
+export function normalizeInstrument(dto: InstrumentDto): Instrument {
+	return {
+		id: dto.id,
+		exchange: dto.exchange,
+		symbol: dto.symbol,
+		name: dto.name,
+		currency: dto.currency,
+	};
+}
+
+
 
 export function normalizeLegacyPortfolio(dto: LegacyPortfolioDto): Portfolio {
 	return {
@@ -161,8 +192,7 @@ export function normalizeUser(dto: PublicUserDto): PublicUser {
 		status: dto.status,
 		emailVerified: dto.email_verified,
 	};
-};
-
+}
 
 export function normalizeAccount(dto: AccountDto): Account {
 	return {
@@ -172,7 +202,7 @@ export function normalizeAccount(dto: AccountDto): Account {
 		status: dto.status,
 		createdAt: dto.created_at,
 	};
-};
+}
 
 export function normalizePortfolio(dto: PortfolioDto): Portfolio {
 	return {
@@ -188,4 +218,4 @@ export function normalizePortfolio(dto: PortfolioDto): Portfolio {
 			averageCost: position.average_cost,
 		})),
 	};
-};
+}

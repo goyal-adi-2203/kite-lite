@@ -18,4 +18,5 @@ export const AUTH_EMAIL_VERIFICATION_CONFIRM_URL = "/auth/email-verification/con
 // ACCOUNT URLs
 export const ACCOUNTS_URL = "/accounts";
 
-// PORTFOLIO URLs
+// INSTRUMENT URLs
+export const INSTRUMENTS_URL = "/instruments";
