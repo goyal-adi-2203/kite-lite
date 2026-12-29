@@ -25,6 +25,9 @@ go test ./server/api/...
 See [TESTING.md](./docs/TESTING.md) for verbose tests, coverage reports, and
 the optional gocov dashboard.
 
+For the proposed multi-provider market-data, charting, FX, and accounting
+design, see [MARKET_DATA_DESIGN.md](./docs/MARKET_DATA_DESIGN.md).
+
 Run migrations:
 
 ```powershell
